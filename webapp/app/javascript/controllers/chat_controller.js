@@ -169,7 +169,7 @@ export default class extends Controller {
       if (!responseText) throw new Error("The chat service did not return an answer. Please try again.")
       placeholder.remove()
       this.renderMarkdown(assistantContent, responseText, this.verifiedSources)
-      this.appendCopyButton(assistant, assistantContent, responseText)
+      this.appendCopyButton(assistant, assistantContent, this.linkMarkdownCitations(responseText, this.verifiedSources))
       this.history.push({ role: "assistant", content: responseText })
     } catch (error) {
       assistant.remove()
@@ -501,6 +501,15 @@ export default class extends Controller {
       })
       replacement.append(document.createTextNode(textNode.data.slice(previousIndex)))
       textNode.replaceWith(replacement)
+    })
+  }
+
+  // Points markdown citation links at the cited page, as renderMarkdown does for the displayed links.
+  linkMarkdownCitations(text, sources) {
+    const sourcesByUrl = new Map(sources.map((source) => [source.url, source]))
+    return text.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (link, citationText, url) => {
+      const source = sourcesByUrl.get(url)
+      return source ? `[${citationText}](${this.citationUrl(source, citationText)})` : link
     })
   }
 
