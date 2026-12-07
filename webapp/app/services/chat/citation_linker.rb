@@ -3,7 +3,13 @@
 module Chat
   # Converts exact bare references to verified sources into Markdown links.
   class CitationLinker
-    MARKDOWN_LINK = /\[[^\]\n]+\]\((?:<[^>\n]+>|[^)\n]+)\)/
+    # A link label may contain escaped brackets and one level of balanced
+    # brackets, e.g. a source titled "[Oral history of Lani Guinier]".
+    LABEL_CHARACTER = /\\.|[^\[\]\\\n]/
+    MARKDOWN_LINK = /
+      \[(?:#{LABEL_CHARACTER}|\[#{LABEL_CHARACTER}*\])+\]
+      \((?:<[^>\n]+>|[^)\n]+)\)
+    /x
 
     def initialize(sources:)
       @sources = Array(sources).filter_map do |source|
