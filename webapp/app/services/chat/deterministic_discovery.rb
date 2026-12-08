@@ -6,6 +6,24 @@ module Chat
     TOOL_NAMES = %w[catalog_search_tool search_passages].freeze
     SECOND_STAGE_DOCUMENT_LIMIT = 5
 
+    # One tool call made during discovery and what it returned.
+    #
+    # passage_key is the key in the combined result that the call's passages go under, or nil for
+    # a call that returns no passages.
+    Search = Data.define(:name, :arguments, :passage_key, :result) do
+      def same_call?(name, arguments)
+        self.name == name && self.arguments == arguments
+      end
+
+      def error?
+        result[:error]
+      end
+
+      def content
+        result[:structured_content].to_h.deep_symbolize_keys
+      end
+    end
+
     def self.handles?(name)
       TOOL_NAMES.include?(name)
     end
@@ -15,69 +33,60 @@ module Chat
     end
 
     def call(query:, requested_name:, requested_arguments:, context_filters: {})
-      passage_search = [ "search_passages", { "query" => query } ]
       catalog_arguments = { "query" => query, "search_type" => "vector", "rows" => 10 }
       # This intercept replaces the model's plan, so carried filters stand in as a default when
       # the model asked for none of its own.
       filters = requested_arguments["filters"].presence if requested_name == "catalog_search_tool"
       filters ||= context_filters.presence
       catalog_arguments["filters"] = filters if filters.present?
-      catalog_search = [ "catalog_search_tool", catalog_arguments ]
-      passage_result = run(passage_search)
-      catalog_result = run(catalog_search)
-      # Passages from the whole corpus are the least focused evidence, so they are kept apart and
-      # sent after the catalog results' matched passages. Sent first, they can fill the tool
-      # result on their own and push out the catalog passage that holds the answer.
-      results = [
-        [ passage_search.first, passage_result, :broad_passages ],
-        [ catalog_search.first, catalog_result, :passages ]
+
+      searches = [
+        # Passages from the whole corpus are the least focused evidence, so they are kept apart and
+        # sent after the catalog results' matched passages. Sent first, they can fill the tool
+        # result on their own and push out the catalog passage that holds the answer.
+        search("search_passages", { "query" => query }, passage_key: :broad_passages),
+        search("catalog_search_tool", catalog_arguments)
       ]
 
-      document_ids = second_stage_document_ids(catalog_result)
+      document_ids = second_stage_document_ids(searches.last)
       if document_ids.any?
-        constrained_search = [ "search_passages", { "query" => query, "document_ids" => document_ids } ]
         # Constrained passages are the most focused evidence. Put them first so the compactor's
         # per-type cap cannot discard them behind other passage results.
-        results.unshift([ constrained_search.first, run(constrained_search), :passages ])
+        searches.unshift(
+          search("search_passages", { "query" => query, "document_ids" => document_ids }, passage_key: :passages)
+        )
       end
 
-      requested_search = [ requested_name, requested_arguments ]
-      unless [ passage_search, catalog_search ].include?(requested_search)
-        results << [ requested_name, run(requested_search), :passages ]
+      unless searches.any? { |made| made.same_call?(requested_name, requested_arguments) }
+        searches << search(requested_name, requested_arguments, passage_key: :passages)
       end
 
-      combine(results)
+      combine(searches)
     end
 
     private
 
-    def run(search)
-      name, arguments = search
-      @tool_runner.call(name:, arguments:)
+    def search(name, arguments, passage_key: nil)
+      Search.new(name:, arguments:, passage_key:, result: @tool_runner.call(name:, arguments:))
     end
 
-    def second_stage_document_ids(result)
-      return [] if result.blank? || result[:error]
+    def second_stage_document_ids(catalog_search)
+      return [] if catalog_search.error?
 
-      content = result[:structured_content].to_h.deep_symbolize_keys
-      Array(content[:results]).filter_map { |candidate| candidate.to_h.deep_symbolize_keys[:id].presence }
+      Array(catalog_search.content[:results]).filter_map { |candidate| candidate.to_h.deep_symbolize_keys[:id].presence }
         .uniq
         .first(SECOND_STAGE_DOCUMENT_LIMIT)
     end
 
-    # @param searches [Array<Array(String, Hash, Symbol)>] each tool name, its result, and the key
-    #   its passages are combined under
     def combine(searches)
-      successful = searches.reject { |_name, result, _passage_key| result[:error] }
+      successful = searches.reject(&:error?)
       structured_content = { passages: [], results: [], broad_passages: [] }
-      successful.each do |_name, result, passage_key|
-        result_content = result[:structured_content].to_h.deep_symbolize_keys
-        structured_content[passage_key].concat(Array(result_content[:passages]))
-        structured_content[:results].concat(Array(result_content[:results]))
+      successful.each do |search|
+        content = search.content
+        structured_content[:results].concat(Array(content[:results]))
+        structured_content[search.passage_key].concat(Array(content[:passages])) if search.passage_key
       end
-      text = searches.map do |name, result, _passage_key|
-        "#{name}:\n#{result[:text]}"
-      end.join("\n\n")
+      text = searches.map { |search| "#{search.name}:\n#{search.result[:text]}" }.join("\n\n")
 
       { text:, structured_content:, error: successful.empty? }
     end
