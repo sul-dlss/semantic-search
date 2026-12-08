@@ -95,8 +95,10 @@ module SemanticSearch
     # Maximum combined characters retained across the conversation history.
     config.x.chat.max_history_characters = 40_000
 
-    # Maximum combined characters of tool evidence sent back to the model.
-    config.x.chat.max_evidence_characters = 40_000
+    # Maximum combined characters of tool evidence sent back to the model. The opening discovery
+    # search alone can fill a 24k-character tool result, so this leaves room for several targeted
+    # follow-up searches.
+    config.x.chat.max_evidence_characters = 120_000
 
     # Maximum search results carried into a conversation started from the results page.
     config.x.chat.max_search_context_documents = 20
