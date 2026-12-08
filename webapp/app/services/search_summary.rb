@@ -33,7 +33,6 @@ class SearchSummary
       PROMPT
       { "role" => "user", "content" => @context.to_json }
     ],
-    reasoning_effort: Rails.configuration.x.chat.summary_reasoning_effort,
     max_tokens: Rails.configuration.x.chat.summary_max_output_tokens).stream_completion
     text = completion.message["content"].to_s.strip
     raise Chat::LiteLlmCompletionRequest::RequestError, "Incomplete summary" unless completion.complete? && text.present?
