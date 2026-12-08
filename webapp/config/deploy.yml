@@ -54,7 +54,7 @@ env:
     THRUSTER_HTTP_WRITE_TIMEOUT: 360
     LITELLM_API_BASE: https://dlss-aigateway-prod.stanford.edu/v1/
     LITELLM_EMBEDDING_MODEL: gemini-embedding-2
-    LITELLM_CHAT_MODEL: gemini-3.8-flash
+    LITELLM_CHAT_MODEL: gemini-4-hydrogen
     MCP_ALLOWED_HOSTS: semantic-search-demo.stanford.edu
 
     # The app has no background jobs, so we don't start the Solid Queue supervisor. Setting this
