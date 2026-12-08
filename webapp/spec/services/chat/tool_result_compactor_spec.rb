@@ -173,6 +173,29 @@ RSpec.describe Chat::ToolResultCompactor do
     expect(compactor.call(result)).to include("Passage 3")
   end
 
+  it "sends catalog matches before corpus-wide passages so the passages cannot crowd them out" do
+    stub_const("#{described_class}::MAX_CHARACTERS", 1_000)
+    text = compactor.call(
+      text: "Discovery",
+      structured_content: {
+        passages: [],
+        results: [
+          { id: "vm857hw3603", title: "Stanford report. Volume 36, 2003-2004", url: "/catalog/vm857hw3603",
+            matched_chunks: [ { text: "Kathleen Namphy descended Mount Damavand", filename: "vm857hw3603_04_0571.xml",
+                                chunk_index: 0, pages: [ 571 ] } ] }
+        ],
+        broad_passages: (1..3).map do |index|
+          { rank: index, text: "Unrelated death #{index} " + ("y" * 380), chunk_id: "chunk-#{index}",
+            document_id: "other", url: "/catalog/other" }
+        end
+      }
+    )
+
+    expect(text).to start_with("Catalog evidence:\nStanford report. Volume 36, 2003-2004")
+    expect(text).to include("Kathleen Namphy", "Passage evidence from the whole corpus:\n1. other")
+    expect(text).not_to include("Unrelated death 3")
+  end
+
   it "stops emitting evidence once the conversation budget is spent" do
     compactor = described_class.new(character_budget: 600)
     passage = lambda do |index|

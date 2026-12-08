@@ -9,7 +9,7 @@ RSpec.describe Chat::DeterministicDiscovery do
   let(:query) { "Who died after falling while climbing a mountain in Iran?" }
   let(:catalog_arguments) { { "query" => query, "search_type" => "vector", "rows" => 10 } }
 
-  it "searches passages within the five highest-ranked catalog documents and prioritizes them" do
+  it "searches passages within the five highest-ranked catalog documents and keeps corpus-wide passages apart" do
     document_ids = (1..6).map { |index| "document-#{index}" }
     global_passage = { rank: 1, text: "An unrelated death", document_id: "unrelated" }
     constrained_passage = { rank: 1, text: "Kathleen Namphy descended Mount Damavand", document_id: "document-1" }
@@ -35,7 +35,8 @@ RSpec.describe Chat::DeterministicDiscovery do
     )
 
     expect(result).to include(error: false)
-    expect(result.dig(:structured_content, :passages)).to eq([ constrained_passage, global_passage ])
+    expect(result.dig(:structured_content, :passages)).to eq([ constrained_passage ])
+    expect(result.dig(:structured_content, :broad_passages)).to eq([ global_passage ])
     expect(result.dig(:structured_content, :results)).to eq(catalog_results)
     expect(tool_runner).to have_received(:call).exactly(3).times
   end
@@ -65,6 +66,7 @@ RSpec.describe Chat::DeterministicDiscovery do
     expect(result).to include(error: false)
     expect(result.dig(:structured_content, :results)).to eq([ catalog_result ])
     expect(result.dig(:structured_content, :passages)).to be_empty
+    expect(result.dig(:structured_content, :broad_passages)).to be_empty
   end
 
   describe ".handles?" do
