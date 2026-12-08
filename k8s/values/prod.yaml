@@ -23,9 +23,8 @@ route:
     - discovery-engine.stanford.edu
 
 oidc:
-  # TODO: register an OIDC client with the redirect URL
-  # https://discovery-engine.stanford.edu/webauth/oidc/callback, fill in the
-  # issuer and client ID, run `k8s/bin/create-secrets prod`, then enable.
+  # TODO: ask Ops for an OIDC client with the redirect URL
+  # https://discovery-engine.stanford.edu/webauth/oidc/callback, stored in Vault
+  # at puppet/application/semantic-search/prod/oidc. Then run
+  # `k8s/bin/create-secrets prod` and enable.
   enabled: false
-  issuer: ""
-  clientID: ""

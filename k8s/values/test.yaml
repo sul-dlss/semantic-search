@@ -1,0 +1,28 @@
+# semantic-search-test.stanford.edu, in the stanford-test cluster.
+
+image:
+  # The commit SHA to run. Change it with `k8s/bin/deploy test <sha>`, then commit
+  # and push to main; ArgoCD rolls it out.
+  tag: "f09ebc9"
+
+env:
+  # TODO: this is the demo's Solr collection on the test Solr cluster.
+  SOLR_URL: https://sul-solr-test.stanford.edu/solr/semantic-search-demo
+  # Allow streamed chat responses to outlast Thruster's 30-second write deadline.
+  THRUSTER_HTTP_WRITE_TIMEOUT: "360"
+  LITELLM_API_BASE: https://dlss-aigateway-prod.stanford.edu/v1/
+  LITELLM_EMBEDDING_MODEL: gemini-embedding-2
+  LITELLM_CHAT_MODEL: gemini-4-hydrogen
+  MCP_ALLOWED_HOSTS: semantic-search-test.stanford.edu
+
+replicaCount: 2
+
+route:
+  enabled: true
+  hostnames:
+    - semantic-search-test.stanford.edu
+
+oidc:
+  # The client in Vault at puppet/application/semantic-search/test/oidc. Its
+  # redirect URL is https://semantic-search-test.stanford.edu/webauth/oidc/callback.
+  enabled: true

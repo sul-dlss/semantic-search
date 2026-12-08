@@ -48,10 +48,9 @@ route:
 oidc:
   enabled: false
   # The provider's issuer URL; Envoy reads its discovery document.
-  issuer: ""
-  clientID: ""
-  # Secret with the client secret under the key client-secret. The chart does
-  # not create it; bin/create-secrets does.
+  issuer: https://login.stanford.edu/
+  # Secret with the client ID under the key client-id and the client secret
+  # under client-secret. The chart does not create it; bin/create-secrets does.
   clientSecretName: semantic-search-oidc
   scopes:
     - openid

@@ -1,6 +1,6 @@
 # Deploying to Kubernetes
 
-This directory deploys the Rails app in `webapp/` to Kubernetes with a Helm chart, at <https://discovery-engine.stanford.edu>. ArgoCD watches `main` in this repository. Credentials stay in Vault and the operator's shell; none are committed.
+This directory deploys the Rails app in `webapp/` to Kubernetes with a Helm chart, at <https://discovery-engine.stanford.edu> (prod) and <https://semantic-search-test.stanford.edu> (test). ArgoCD watches `main` in this repository. Credentials stay in Vault and the operator's shell; none are committed.
 
 ## Deploying a new commit
 
@@ -10,13 +10,13 @@ Pushing to `main` builds an image but deploys nothing on its own. Each environme
 2. Pin that SHA, then commit and push to `main`:
 
    ```sh
-   k8s/bin/deploy prod "$(git rev-parse --short=7 origin/main)"
-   git commit -am "Deploy <sha> to prod" && git push
+   k8s/bin/deploy test "$(git rev-parse --short=7 origin/main)"
+   git commit -am "Deploy <sha> to test" && git push
    ```
 
    `bin/deploy` changes only that environment's values file, and refuses a tag CI hasn't published.
 
-The ArgoCD Application syncs automatically. ArgoCD polls the repository every few minutes; click **Refresh** on the app, or run `argocd app get semantic-search-prod --refresh`, to pick up the change sooner. Watch the rollout with `kubectl -n semantic-search-prod get pods -w`. Roll back by reverting the deploy commit.
+The ArgoCD Application syncs automatically. ArgoCD polls the repository every few minutes; click **Refresh** on the app, or run `argocd app get semantic-search-test --refresh`, to pick up the change sooner. Watch the rollout with `kubectl -n semantic-search-test get pods -w`. Roll back by reverting the deploy commit.
 
 Rolling updates start a new pod before stopping an old one. A stopping pod waits five seconds for the Service to stop sending it traffic, then has 60 seconds after SIGTERM to finish in-flight requests. A chat answer that's still streaming after that is cut off.
 
@@ -42,15 +42,17 @@ The app shows restricted excerpts only to logged-in users. Login goes through th
 2. On that route only, Envoy sets `X-Oidc-Authenticated: true`, replacing anything the client sent. Rails records the login in its session and redirects to the page the user started from. The main route strips that header from every other request, and Rails ignores it everywhere except `/webauth/login`.
 3. `/webauth/logout` clears the Rails session and redirects to `/webauth/oidc/logout`, which clears Envoy's OIDC cookies.
 
-Until `oidc.enabled` is true, `/webauth/login` answers 503 and nobody can log in. To turn login on:
+The provider is `https://login.stanford.edu/`. Any Stanford login passes; the policy doesn't check groups.
 
-1. Register an OIDC client with the redirect URL `https://discovery-engine.stanford.edu/webauth/oidc/callback`.
-2. Put the client secret in Vault as the `content` field of `puppet/application/semantic-search/prod/oidc_client_secret`, then run `k8s/bin/create-secrets prod`.
-3. Set `oidc.issuer` and `oidc.clientID`, and `oidc.enabled: true`, in `values/prod.yaml`. Commit and push.
+Until `oidc.enabled` is true, `/webauth/login` answers 503 and nobody can log in. Login is on in test. To turn it on in an environment:
+
+1. Ask Ops for an OIDC client on spdb.stanford.edu with the redirect URL `https://<hostname>/webauth/oidc/callback`, stored in Vault at `puppet/application/semantic-search/<env>/oidc` with `client_id` and `client_secret` fields.
+2. Run `k8s/bin/create-secrets <env>`. It writes them to the `semantic-search-oidc` Secret as `client-id` and `client-secret`, where the SecurityPolicy reads both.
+3. Set `oidc.enabled: true` in `values/<env>.yaml`. Commit and push.
 
 ## Environments
 
-An environment is a values file, `values/<environment>.yaml`, deployed by its ArgoCD Application, `argocd/semantic-search-<environment>.yaml`, into the namespace `semantic-search-<environment>`. Only `prod` exists today, in the stanford-prod cluster. `bin/deploy` and `bin/create-secrets` take the environment as their first argument.
+An environment is a values file, `values/<environment>.yaml`, deployed by its ArgoCD Application, `argocd/semantic-search-<environment>.yaml`, into the namespace `semantic-search-<environment>`. `prod` runs in the stanford-prod cluster and `test` in stanford-test. `bin/deploy` and `bin/create-secrets` take the environment as their first argument.
 
 To bring up an environment for the first time:
 
@@ -63,20 +65,20 @@ To bring up an environment for the first time:
 ## Requirements
 
 - `kubectl` with access to the target namespace. The namespace must already exist.
-- Vault access to `puppet/application/semantic-search/demo/secret_key_base` and `puppet/application/semantic-search/demo/litellm_key`, and to `puppet/application/semantic-search/<environment>/oidc_client_secret` once login is set up.
+- Vault access to `puppet/application/semantic-search/demo/secret_key_base` and `puppet/application/semantic-search/demo/litellm_key`, and to `puppet/application/semantic-search/<environment>/oidc` once login is set up.
 
 ## Configure
 
-Copy `k8s/.env.example` to `k8s/.env` and fill it in. `.env` is ignored by Git and sourced by the scripts, so treat it as trusted shell code. It sets the kubectl context for each environment (`KUBE_CONTEXT_PROD`; unset uses the current context).
+Copy `k8s/.env.example` to `k8s/.env` and fill it in. `.env` is ignored by Git and sourced by the scripts, so treat it as trusted shell code. It sets the kubectl context for each environment (`KUBE_CONTEXT_PROD`, `KUBE_CONTEXT_TEST`; unset uses the current context).
 
 Log into Vault and create the Secrets:
 
 ```sh
 vault login -method oidc
-k8s/bin/create-secrets prod
+k8s/bin/create-secrets test
 ```
 
-`bin/create-secrets <environment>` writes `SECRET_KEY_BASE` and `LITELLM_API_KEY` to the `semantic-search` Secret. If Vault has an OIDC client secret, it also writes that to the `semantic-search-oidc` Secret. To read other Vault paths for one run, set `VAULT_SECRET_KEY_BASE_PATH`, `VAULT_LITELLM_KEY_PATH` or `VAULT_OIDC_CLIENT_SECRET_PATH`. Run it again after rotating any of them, then restart the pods with the command it prints, because pods read Secrets only at startup.
+`bin/create-secrets <environment>` writes `SECRET_KEY_BASE` and `LITELLM_API_KEY` to the `semantic-search` Secret. If Vault has an OIDC client for the environment, it also writes its ID and secret to the `semantic-search-oidc` Secret. To read other Vault paths for one run, set `VAULT_SECRET_KEY_BASE_PATH`, `VAULT_LITELLM_KEY_PATH` or `VAULT_OIDC_PATH`. Run it again after rotating any of them, then restart the pods with the command it prints, because pods read Secrets only at startup.
 
 ### Adding a secret
 

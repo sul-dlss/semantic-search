@@ -61,7 +61,9 @@ spec:
   oidc:
     provider:
       issuer: {{ .Values.oidc.issuer | quote }}
-    clientID: {{ .Values.oidc.clientID | quote }}
+    # Envoy reads client-id and client-secret from the same Secret.
+    clientIDRef:
+      name: {{ .Values.oidc.clientSecretName }}
     clientSecret:
       name: {{ .Values.oidc.clientSecretName }}
     scopes:

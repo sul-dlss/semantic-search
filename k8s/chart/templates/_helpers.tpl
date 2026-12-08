@@ -52,10 +52,8 @@ X-Oidc-Authenticated
 {{- if not .Values.route.enabled -}}
 {{- fail "oidc.enabled requires route.enabled" -}}
 {{- end -}}
-{{- range list "issuer" "clientID" -}}
-{{- if not (index $.Values.oidc .) -}}
-{{- fail (printf "oidc.%s is required when oidc.enabled is true" .) -}}
-{{- end -}}
+{{- if not .Values.oidc.issuer -}}
+{{- fail "oidc.issuer is required when oidc.enabled is true" -}}
 {{- end -}}
 {{- end -}}
 {{- end -}}
