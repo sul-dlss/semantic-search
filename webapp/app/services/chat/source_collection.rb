@@ -60,7 +60,7 @@ module Chat
         }
       end
       candidates.concat(
-        Array(content[:passages]).map do |passage|
+        (Array(content[:passages]) + Array(content[:broad_passages])).map do |passage|
           {
             title: passage[:document_title] || passage[:document_id] || "Catalog record",
             url: passage[:url],

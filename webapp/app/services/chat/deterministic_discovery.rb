@@ -25,18 +25,26 @@ module Chat
       catalog_search = [ "catalog_search_tool", catalog_arguments ]
       passage_result = run(passage_search)
       catalog_result = run(catalog_search)
-      results = [ [ passage_search.first, passage_result ], [ catalog_search.first, catalog_result ] ]
+      # Passages from the whole corpus are the least focused evidence, so they are kept apart and
+      # sent after the catalog results' matched passages. Sent first, they can fill the tool
+      # result on their own and push out the catalog passage that holds the answer.
+      results = [
+        [ passage_search.first, passage_result, :broad_passages ],
+        [ catalog_search.first, catalog_result, :passages ]
+      ]
 
       document_ids = second_stage_document_ids(catalog_result)
       if document_ids.any?
         constrained_search = [ "search_passages", { "query" => query, "document_ids" => document_ids } ]
         # Constrained passages are the most focused evidence. Put them first so the compactor's
-        # per-type cap cannot discard them behind the broader global passage results.
-        results.unshift([ constrained_search.first, run(constrained_search) ])
+        # per-type cap cannot discard them behind other passage results.
+        results.unshift([ constrained_search.first, run(constrained_search), :passages ])
       end
 
       requested_search = [ requested_name, requested_arguments ]
-      results << [ requested_name, run(requested_search) ] unless [ passage_search, catalog_search ].include?(requested_search)
+      unless [ passage_search, catalog_search ].include?(requested_search)
+        results << [ requested_name, run(requested_search), :passages ]
+      end
 
       combine(results)
     end
@@ -57,14 +65,17 @@ module Chat
         .first(SECOND_STAGE_DOCUMENT_LIMIT)
     end
 
+    # @param searches [Array<Array(String, Hash, Symbol)>] each tool name, its result, and the key
+    #   its passages are combined under
     def combine(searches)
-      successful = searches.reject { |_name, result| result[:error] }
-      structured_content = successful.each_with_object({ passages: [], results: [] }) do |(_name, result), content|
+      successful = searches.reject { |_name, result, _passage_key| result[:error] }
+      structured_content = { passages: [], results: [], broad_passages: [] }
+      successful.each do |_name, result, passage_key|
         result_content = result[:structured_content].to_h.deep_symbolize_keys
-        content[:passages].concat(Array(result_content[:passages]))
-        content[:results].concat(Array(result_content[:results]))
+        structured_content[passage_key].concat(Array(result_content[:passages]))
+        structured_content[:results].concat(Array(result_content[:results]))
       end
-      text = searches.map do |name, result|
+      text = searches.map do |name, result, _passage_key|
         "#{name}:\n#{result[:text]}"
       end.join("\n\n")
 

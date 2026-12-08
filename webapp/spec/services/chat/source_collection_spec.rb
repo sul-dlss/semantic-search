@@ -71,6 +71,14 @@ RSpec.describe Chat::SourceCollection do
     expect(collection.for_answer("Restricted record says so.").sources).to be_empty
   end
 
+  it "makes sources of corpus-wide passages" do
+    collection.add(broad_passages: [ { document_title: "Frog papers", url: "http://example.test/frogs", pages: [ 4 ] } ])
+
+    expect(collection.for_answer("Frog papers says so.").sources).to eq(
+      [ { title: "Frog papers", url: "http://example.test/frogs", pages: [ "4" ] } ]
+    )
+  end
+
   it "makes a source of a result once a passage from it is retrieved" do
     collection.add(results: [ { title: "Frog papers", url: "http://example.test/frogs" } ])
     collection.add(passages: [ { document_title: "Frog papers", url: "http://example.test/frogs", pages: [ 4 ] } ])

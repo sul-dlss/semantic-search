@@ -35,6 +35,7 @@ module Chat
       sections = [
         passage_text(content[:passages]),
         catalog_text(content[:results]),
+        passage_text(content[:broad_passages], heading: "Passage evidence from the whole corpus"),
         document_text(content)
       ].compact_blank
       text = if evidence_content?(content)
@@ -57,10 +58,10 @@ module Chat
     end
 
     def evidence_content?(content)
-      content.key?(:passages) || content.key?(:results) || content.key?(:chunks)
+      %i[passages results broad_passages chunks].any? { |key| content.key?(key) }
     end
 
-    def passage_text(passages)
+    def passage_text(passages, heading: "Passage evidence")
       passages = Array(passages).first(MAX_ITEMS_PER_TYPE).map(&:deep_symbolize_keys)
       entries = contiguous_runs(passages).filter_map do |run|
         entry_for(run.map { |passage| chunk_key(passage) }) do
@@ -73,7 +74,7 @@ module Chat
           TEXT
         end
       end
-      "Passage evidence:\n#{entries.join("\n\n")}" if entries.any?
+      "#{heading}:\n#{entries.join("\n\n")}" if entries.any?
     end
 
     def catalog_text(results)

@@ -47,8 +47,9 @@ RSpec.describe Chat::ToolCallExecutor do
       arguments: { "query" => "amphibians" }
     ).ordered
     expect(source_collection).to have_received(:add).with(
-      passages: [ { document_id: "abc" } ],
-      results: [ { title: "Frogs" }, { title: "Toads" } ]
+      passages: [],
+      results: [ { title: "Frogs" }, { title: "Toads" } ],
+      broad_passages: [ { document_id: "abc" } ]
     )
     expect(messages.first).to include(
       "role" => "tool",
