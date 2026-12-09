@@ -11,8 +11,8 @@ spec:
   # The ArgoCD project Ops creates for this environment.
   project: semantic-search-prod
   source:
-    # SSH, so ArgoCD uses the deploy key Ops added to this repo.
-    repoURL: git@github.com:sul-dlss/semantic-search.git
+    # HTTPS, since the repository is public and needs no credentials.
+    repoURL: https://github.com/sul-dlss/semantic-search.git
     targetRevision: main
     path: k8s/chart
     helm:

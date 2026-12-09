@@ -56,8 +56,8 @@ An environment is a values file, `values/<environment>.yaml`, deployed by its Ar
 
 To bring up an environment for the first time:
 
-1. Ask Ops to create the `semantic-search-<env>` namespace, and an ArgoCD project named `semantic-search-<env>` that allows this repository as a source and that namespace as a destination. Ask which ArgoCD instance manages the cluster; if it doesn't run in that cluster, set `destination.server` in the Application to the cluster URL Ops gives.
-2. Ask Ops to add a deploy key for this repository to ArgoCD, to point the hostname at the cluster in NetDB and on the F5, and to let the namespace reach Solr and the AI gateway.
+1. Ask Ops to create the `semantic-search-<env>` namespace, and an ArgoCD project named `semantic-search-<env>` that allows `https://github.com/sul-dlss/semantic-search.git` as a source and that namespace as a destination. Ask which ArgoCD instance manages the cluster; if it doesn't run in that cluster, set `destination.server` in the Application to the cluster URL Ops gives.
+2. Ask Ops to point the hostname at the cluster in NetDB and on the F5, and to let the namespace reach Solr and the AI gateway.
 3. Set `KUBE_CONTEXT_<ENV>` in `k8s/.env` to that cluster's context.
 4. Run `k8s/bin/create-secrets <env>`.
 5. Apply the Application with `kubectl apply -f k8s/argocd/semantic-search-<env>.yaml`, or ask Ops to.
