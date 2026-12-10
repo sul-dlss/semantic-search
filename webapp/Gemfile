@@ -68,8 +68,8 @@ end
 
 gem "blacklight", "~> 9.2"
 # Helpers for rendering Cocina metadata [https://sul-dlss.github.io/cocina_display/]
-gem "cocina_display", "~> 2.14"
-gem "mcp", "~> 1.12"
+gem "cocina_display", "~> 2.15"
+gem "mcp", "~> 1.13"
 
 gem "rsolr", ">= 1.0", "< 4"
 
