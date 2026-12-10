@@ -36,11 +36,11 @@ RSpec.describe Chat::LiteLlmCompletionRequest do
       expect(request.uri.to_s).to eq("https://litellm.example/v1/chat/completions")
       expect(request["Authorization"]).to eq("Bearer proxy-key")
       body = JSON.parse(request.body)
-      expect(body).not_to have_key("reasoning_effort")
       expect(body).to include(
         "model" => "chat-alias",
         "messages" => messages,
         "max_tokens" => 16_000,
+        "reasoning_effort" => "high",
         "stream" => true,
         "stream_options" => { "include_usage" => true }
       )
@@ -103,18 +103,18 @@ RSpec.describe Chat::LiteLlmCompletionRequest do
     expect(completion.message["content"]).to eq("Final answer.")
   end
 
-  it "sends a caller-supplied output limit" do
+  it "sends a caller-supplied reasoning budget and output limit" do
     chunks = [
       %(data: {"choices":[{"delta":{"content":"These results"},"finish_reason":"stop"}]}\n\n),
       "data: [DONE]\n\n"
     ]
     allow(response).to receive(:read_body) { |&block| chunks.each(&block) }
     allow(http).to receive(:request) do |request, &block|
-      expect(JSON.parse(request.body)).to include("max_tokens" => 800)
+      expect(JSON.parse(request.body)).to include("reasoning_effort" => "none", "max_tokens" => 800)
       block.call(response)
     end
 
-    described_class.new(messages:, max_tokens: 800).stream_completion
+    described_class.new(messages:, reasoning_effort: "none", max_tokens: 800).stream_completion
   end
 
   it "records how long the model took to emit its first content token" do
