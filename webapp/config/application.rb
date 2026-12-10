@@ -65,7 +65,8 @@ module SemanticSearch
       History collections. Please list passages where people talk about auditioning for the band" calls for a query about
       people talking about auditioning for the band, while Stanford Oral History remains a required collection limit. Apply
       available catalog filters for collection limits and check passage sources against those limits. Do not reduce the query
-      to keywords or expand it with assumptions. Only try a reworded or narrower query after the first search returns
+      to keywords or expand it with assumptions. Formulate unbiased search terms and retrieval queries without smuggling
+      guessed answers or target values. Only try a reworded or narrower query after the first search returns
       insufficient results, and keep each fallback close to the user's original meaning. The application automatically pairs
       the first discovery call with passage search and catalog vector search for the initial query, then searches for passages
       within the highest-ranked catalog documents. Inspect all of those result sets before attempting a fallback query.
