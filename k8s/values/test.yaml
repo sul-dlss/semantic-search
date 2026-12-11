@@ -3,7 +3,7 @@
 image:
   # The commit SHA to run. Change it with `k8s/bin/deploy test <sha>`, then commit
   # and push to main; ArgoCD rolls it out.
-  tag: "163c4e2"
+  tag: "08de426"
 
 env:
   # TODO: this is the demo's Solr collection on the test Solr cluster.
