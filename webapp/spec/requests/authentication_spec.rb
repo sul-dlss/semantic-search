@@ -86,5 +86,14 @@ RSpec.describe "Authentication", type: :request do
       expect(page.css('header a[href="/webauth/logout"]').map(&:text)).to eq %w[Logout Logout]
       expect(page.css('header a[href="/webauth/login"]')).to be_empty
     end
+
+    it "shows the logged-in user's email" do
+      get "/webauth/login", headers: gateway_login_headers
+
+      get "/documentation"
+
+      page = Nokogiri::HTML(response.body)
+      expect(page.css("header .navbar-text").map(&:text)).to eq %w[jdoe@stanford.edu jdoe@stanford.edu]
+    end
   end
 end

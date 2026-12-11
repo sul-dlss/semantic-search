@@ -1,0 +1,11 @@
+<%# Turbo is disabled because both links redirect off-site through the OIDC login. %>
+<% if authenticated? %>
+  <div class="d-flex align-items-center gap-2">
+    <% if email %>
+      <span class="navbar-text text-white"><%= email %></span>
+    <% end %>
+    <%= link_to "Logout", helpers.logout_path, class: "nav-link", data: { turbo: false } %>
+  </div>
+<% else %>
+  <%= link_to "Login", helpers.login_path, class: "nav-link", data: { turbo: false } %>
+<% end %>

@@ -16,7 +16,7 @@
             <a class="nav-link disabled text-white-50" aria-disabled="true">Feedback</a>
           </li>
           <li class="nav-item">
-            <%= render "shared/login_link" %>
+            <%= render LoginLinkComponent.new(authenticated: helpers.authenticated?, email: helpers.current_user_email) %>
           </li>
         </ul>
         <!--<ul class="navbar-nav">
@@ -124,7 +124,7 @@
                 <a class="nav-link disabled text-white-50" aria-disabled="true">Feedback</a>
               </li>
               <li class="nav-item">
-                <%= render "shared/login_link" %>
+                <%= render LoginLinkComponent.new(authenticated: helpers.authenticated?, email: helpers.current_user_email) %>
               </li>
             </ul>
           </nav>

@@ -21,7 +21,7 @@ module Authentication
   OIDC_LOGOUT_PATH = "/webauth/oidc/logout"
 
   included do
-    helper_method :authenticated?
+    helper_method :authenticated?, :current_user_email
   end
 
   private
@@ -32,6 +32,13 @@ module Authentication
     return ENV["REMOTE_USER"].present? if Rails.env.development?
 
     session[:authenticated] == true
+  end
+
+  # @return [String, nil] the logged-in user's email, if the gateway passed one at login.
+  def current_user_email
+    return ENV["REMOTE_USER"] if Rails.env.development?
+
+    session[:user_email]
   end
 
   # Use as a before_action in controllers whose actions require a logged in user.
