@@ -13,7 +13,7 @@ env:
   LITELLM_API_BASE: https://dlss-aigateway-prod.stanford.edu/v1/
   LITELLM_EMBEDDING_MODEL: gemini-embedding-2
   LITELLM_CHAT_MODEL: gemini-3.8-flash
-  MCP_ALLOWED_HOSTS: semantic-search-test.stanford.edu
+  MCP_ALLOWED_HOSTS: semantic-search-test.stanford.edu,semantic-search-demo.stanford.edu
 
 replicaCount: 2
 
@@ -21,9 +21,10 @@ route:
   enabled: true
   hostnames:
     - semantic-search-test.stanford.edu
+    - semantic-search-demo.stanford.edu
 
 oidc:
-  # The client in Vault at puppet/application/semantic-search/test/oidc. Its
-  # redirect URL is https://semantic-search-test.stanford.edu/webauth/oidc/callback
-  # and its post-logout redirect URL is https://semantic-search-test.stanford.edu/.
+  # The client in Vault at puppet/application/semantic-search/test/oidc. For
+  # each hostname, its redirect URLs include https://<hostname>/webauth/oidc/callback
+  # and its post-logout redirect URLs include https://<hostname>/.
   enabled: true

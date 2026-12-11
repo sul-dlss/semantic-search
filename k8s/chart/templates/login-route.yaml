@@ -1,21 +1,24 @@
 {{- if .Values.oidc.enabled }}
-{{- $hostname := first .Values.route.hostnames }}
+{{- range $hostname := .Values.route.hostnames }}
+{{- $name := printf "%s-login-%s" (include "semantic-search.fullname" $) ($hostname | replace "." "-") }}
+---
 # Requires an OIDC login for /webauth/login, plus the callback and logout paths
 # the OIDC filter handles itself. Gateway API prefers these exact and longer
-# matches over the main route's "/" prefix.
+# matches over the main route's "/" prefix. Each hostname gets its own route
+# and policy, because Envoy's OIDC cookies and redirect URL are per host.
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
-  name: {{ include "semantic-search.fullname" . }}-login
+  name: {{ $name }}
   labels:
-    {{- include "semantic-search.labels" . | nindent 4 }}
+    {{- include "semantic-search.labels" $ | nindent 4 }}
 spec:
   parentRefs:
     - group: gateway.networking.k8s.io
       kind: ListenerSet
-      name: {{ include "semantic-search.fullname" . }}
+      name: {{ include "semantic-search.fullname" $ }}
   hostnames:
-    {{- toYaml .Values.route.hostnames | nindent 4 }}
+    - {{ $hostname }}
   rules:
     - matches:
         - path:
@@ -27,12 +30,12 @@ spec:
         - type: RequestHeaderModifier
           requestHeaderModifier:
             set:
-              - name: {{ include "semantic-search.authenticatedHeader" . }}
+              - name: {{ include "semantic-search.authenticatedHeader" $ }}
                 value: "true"
       backendRefs:
         - kind: Service
-          name: {{ include "semantic-search.fullname" . }}
-          port: {{ .Values.service.port }}
+          name: {{ include "semantic-search.fullname" $ }}
+          port: {{ $.Values.service.port }}
     - matches:
         - path:
             type: PathPrefix
@@ -41,37 +44,38 @@ spec:
         - type: RequestHeaderModifier
           requestHeaderModifier:
             remove:
-              - {{ include "semantic-search.authenticatedHeader" . }}
+              - {{ include "semantic-search.authenticatedHeader" $ }}
       backendRefs:
         - kind: Service
-          name: {{ include "semantic-search.fullname" . }}
-          port: {{ .Values.service.port }}
+          name: {{ include "semantic-search.fullname" $ }}
+          port: {{ $.Values.service.port }}
 ---
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: SecurityPolicy
 metadata:
-  name: {{ include "semantic-search.fullname" . }}-login
+  name: {{ $name }}
   labels:
-    {{- include "semantic-search.labels" . | nindent 4 }}
+    {{- include "semantic-search.labels" $ | nindent 4 }}
 spec:
   targetRefs:
     - group: gateway.networking.k8s.io
       kind: HTTPRoute
-      name: {{ include "semantic-search.fullname" . }}-login
+      name: {{ $name }}
   oidc:
     provider:
-      issuer: {{ .Values.oidc.issuer | quote }}
+      issuer: {{ $.Values.oidc.issuer | quote }}
     # Envoy reads client-id and client-secret from the same Secret.
     clientIDRef:
-      name: {{ .Values.oidc.clientSecretName }}
+      name: {{ $.Values.oidc.clientSecretName }}
     clientSecret:
-      name: {{ .Values.oidc.clientSecretName }}
+      name: {{ $.Values.oidc.clientSecretName }}
     scopes:
-      {{- toYaml .Values.oidc.scopes | nindent 6 }}
+      {{- toYaml $.Values.oidc.scopes | nindent 6 }}
     # Register this redirect URL with the provider, plus https://<hostname>/ as a
     # post-logout redirect URL: Envoy sends the site root after end-session.
     redirectURL: https://{{ $hostname }}/webauth/oidc/callback
     # Must match Authentication::OIDC_LOGOUT_PATH in the app, which
     # /webauth/logout redirects to.
     logoutPath: /webauth/oidc/logout
+{{- end }}
 {{- end }}
