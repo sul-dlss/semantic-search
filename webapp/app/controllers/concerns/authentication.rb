@@ -5,7 +5,8 @@
 # The gateway (see k8s/chart/templates/route.yaml) is configured so that:
 # - /webauth/login requires an OIDC login. Thus, redirecting a user to it triggers login.
 # - Requests that reach /webauth/login carry the AUTHENTICATED_HEADER, which the gateway sets on
-#   that route only, overwriting any value the client sent.
+#   that route only, overwriting any value the client sent. They also carry the EMAIL_HEADER, the
+#   email claim of the user's verified ID token.
 # - OIDC_LOGOUT_PATH clears the gateway's OIDC session.
 # - Other pages do not require authentication.
 #
@@ -16,6 +17,7 @@ module Authentication
 
   MAX_URL_SIZE = ActionDispatch::Cookies::MAX_COOKIE_SIZE / 2
   AUTHENTICATED_HEADER = "X-Oidc-Authenticated"
+  EMAIL_HEADER = "X-Oidc-Email"
   OIDC_LOGOUT_PATH = "/webauth/oidc/logout"
 
   included do

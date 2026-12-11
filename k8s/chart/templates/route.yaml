@@ -56,12 +56,13 @@ spec:
             type: PathPrefix
             value: /
       filters:
-        # Only the OIDC login route may send this header to the app; drop any
+        # Only the OIDC login route may send these headers to the app; drop any
         # copy a client sends on every other path.
         - type: RequestHeaderModifier
           requestHeaderModifier:
             remove:
               - {{ include "semantic-search.authenticatedHeader" . }}
+              - {{ include "semantic-search.emailHeader" . }}
       backendRefs:
         - kind: Service
           name: {{ include "semantic-search.fullname" . }}
