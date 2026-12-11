@@ -31,6 +31,23 @@ match Authentication::AUTHENTICATED_HEADER in the app.
 X-Oidc-Authenticated
 {{- end -}}
 
+{{/*
+The header the gateway sets on /webauth/login to the email claim of the user's
+ID token. It must match Authentication::EMAIL_HEADER in the app.
+*/}}
+{{- define "semantic-search.emailHeader" -}}
+X-Oidc-Email
+{{- end -}}
+
+{{/*
+The header Envoy's OIDC filter forwards the decrypted ID token in, where the
+login route's JWT check reads it. The cookie that stores the token is
+encrypted, so the JWT check can't read that.
+*/}}
+{{- define "semantic-search.idTokenHeader" -}}
+X-Oidc-Id-Token
+{{- end -}}
+
 {{/* Fails the render if a setting the app requires is missing or misplaced. */}}
 {{- define "semantic-search.checkValues" -}}
 {{- range list "SOLR_URL" "LITELLM_API_BASE" "LITELLM_EMBEDDING_MODEL" "LITELLM_CHAT_MODEL" "MCP_ALLOWED_HOSTS" -}}

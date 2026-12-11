@@ -2,9 +2,9 @@
 
 # Helpers to assist with authentication.
 module AuthenticationHelpers
-  # The header the gateway adds to requests for /webauth/login once the user has logged in with OIDC.
+  # The headers the gateway adds to requests for /webauth/login once the user has logged in with OIDC.
   def gateway_login_headers
-    { Authentication::AUTHENTICATED_HEADER => "true" }
+    { Authentication::AUTHENTICATED_HEADER => "true", Authentication::EMAIL_HEADER => "jdoe@stanford.edu" }
   end
 
   def sign_in(example: RSpec.current_example)

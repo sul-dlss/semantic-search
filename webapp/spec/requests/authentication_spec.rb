@@ -33,6 +33,12 @@ RSpec.describe "Authentication", type: :request do
       expect(header_links).to include("/webauth/logout")
     end
 
+    it "remembers the user's email from the gateway" do
+      get "/webauth/login", headers: gateway_login_headers
+
+      expect(session[:user_email]).to eq "jdoe@stanford.edu"
+    end
+
     it "refuses the login when the gateway didn't add its header" do
       get "/webauth/login"
 
@@ -57,6 +63,7 @@ RSpec.describe "Authentication", type: :request do
       get "/webauth/logout"
 
       expect(response).to redirect_to(Authentication::OIDC_LOGOUT_PATH)
+      expect(session[:user_email]).to be_nil
       expect(header_links).not_to include("/webauth/logout")
     end
   end
@@ -78,6 +85,15 @@ RSpec.describe "Authentication", type: :request do
       page = Nokogiri::HTML(response.body)
       expect(page.css('header a[href="/webauth/logout"]').map(&:text)).to eq %w[Logout Logout]
       expect(page.css('header a[href="/webauth/login"]')).to be_empty
+    end
+
+    it "shows the logged-in user's email" do
+      get "/webauth/login", headers: gateway_login_headers
+
+      get "/documentation"
+
+      page = Nokogiri::HTML(response.body)
+      expect(page.css("header .navbar-text").map(&:text)).to eq %w[jdoe@stanford.edu jdoe@stanford.edu]
     end
   end
 end

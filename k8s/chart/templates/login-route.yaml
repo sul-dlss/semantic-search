@@ -45,6 +45,7 @@ spec:
           requestHeaderModifier:
             remove:
               - {{ include "semantic-search.authenticatedHeader" $ }}
+              - {{ include "semantic-search.emailHeader" $ }}
       backendRefs:
         - kind: Service
           name: {{ include "semantic-search.fullname" $ }}
@@ -77,5 +78,24 @@ spec:
     # Must match Authentication::OIDC_LOGOUT_PATH in the app, which
     # /webauth/logout redirects to.
     logoutPath: /webauth/oidc/logout
+    # Hands the ID token to the JWT check below.
+    forwardIDToken:
+      header: {{ include "semantic-search.idTokenHeader" $ }}
+  # Verifies the ID token the OIDC filter forwarded, and passes its email claim to
+  # the app. Envoy drops any copy of the header the client sent before it
+  # writes the claim.
+  jwt:
+    providers:
+      - name: oidc
+        # The token's iss claim has no trailing slash.
+        issuer: {{ $.Values.oidc.issuer | trimSuffix "/" | quote }}
+        remoteJWKS:
+          uri: {{ $.Values.oidc.jwksURI | quote }}
+        extractFrom:
+          headers:
+            - name: {{ include "semantic-search.idTokenHeader" $ }}
+        claimToHeaders:
+          - claim: email
+            header: {{ include "semantic-search.emailHeader" $ }}
 {{- end }}
 {{- end }}

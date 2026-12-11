@@ -11,6 +11,7 @@ class AuthenticationController < ApplicationController
     end
 
     session[:authenticated] = true
+    session[:user_email] = request.headers[EMAIL_HEADER]
     redirect_to after_authentication_url
   end
 
@@ -23,6 +24,7 @@ class AuthenticationController < ApplicationController
 
   def logout
     session.delete(:authenticated)
+    session.delete(:user_email)
     redirect_to OIDC_LOGOUT_PATH
   end
 end

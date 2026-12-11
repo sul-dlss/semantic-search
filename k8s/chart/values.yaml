@@ -49,11 +49,17 @@ oidc:
   enabled: false
   # The provider's issuer URL; Envoy reads its discovery document.
   issuer: https://login.stanford.edu/
+  # The provider's signing keys (jwks_uri in its discovery document), used to
+  # verify the ID token on /webauth/login.
+  jwksURI: https://login.stanford.edu/idp/profile/oidc/keyset
   # Secret with the client ID under the key client-id and the client secret
   # under client-secret. The chart does not create it; bin/create-secrets does.
   clientSecretName: semantic-search-oidc
+  # email puts the user's email address in the ID token, which the gateway
+  # passes to the app at login.
   scopes:
     - openid
+    - email
 
 # Puma runs RAILS_MAX_THREADS (default 3) threads in one process.
 resources:
