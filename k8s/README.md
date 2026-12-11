@@ -1,6 +1,6 @@
 # Deploying to Kubernetes
 
-This directory deploys the Rails app in `webapp/` to Kubernetes with a Helm chart, at <https://discovery-engine.stanford.edu> (prod) and <https://semantic-search-test.stanford.edu> (test). ArgoCD watches `main` in this repository. Credentials stay in Vault and the operator's shell; none are committed.
+This directory deploys the Rails app in `webapp/` to Kubernetes with a Helm chart, at <https://discovery-engine.stanford.edu> (prod) and <https://semantic-search-demo.stanford.edu> (test). ArgoCD watches `main` in this repository. Credentials stay in Vault and the operator's shell; none are committed.
 
 ## Deploying a new commit
 

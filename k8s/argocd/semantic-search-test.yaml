@@ -1,6 +1,7 @@
-# ArgoCD Application for semantic-search-test.stanford.edu. Apply it once (or have
-# Ops apply it); after that, ArgoCD syncs whatever is on main. Deploy by
-# committing a new image.tag to k8s/values/test.yaml with `k8s/bin/deploy test <sha>`.
+# ArgoCD Application for the test environment, semantic-search-demo.stanford.edu.
+# Apply it once (or have Ops apply it); after that, ArgoCD syncs whatever is on
+# main. Deploy by committing a new image.tag to k8s/values/test.yaml with
+# `k8s/bin/deploy test <sha>`.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:

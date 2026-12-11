@@ -1,4 +1,4 @@
-# semantic-search-test.stanford.edu, in the stanford-test cluster.
+# semantic-search-demo.stanford.edu, in the stanford-test cluster.
 
 image:
   # The commit SHA to run. Change it with `k8s/bin/deploy test <sha>`, then commit
@@ -13,14 +13,13 @@ env:
   LITELLM_API_BASE: https://dlss-aigateway-prod.stanford.edu/v1/
   LITELLM_EMBEDDING_MODEL: gemini-embedding-2
   LITELLM_CHAT_MODEL: gemini-3.8-flash
-  MCP_ALLOWED_HOSTS: semantic-search-test.stanford.edu,semantic-search-demo.stanford.edu
+  MCP_ALLOWED_HOSTS: semantic-search-demo.stanford.edu
 
 replicaCount: 2
 
 route:
   enabled: true
   hostnames:
-    - semantic-search-test.stanford.edu
     - semantic-search-demo.stanford.edu
 
 oidc:
