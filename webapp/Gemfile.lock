@@ -107,7 +107,7 @@ GEM
       rack-test (>= 0.6.3)
       regexp_parser (>= 1.5, < 3.0)
       xpath (~> 3.2)
-    cocina_display (2.15.0)
+    cocina_display (3.0.0)
       activesupport (>= 7)
       edtf (~> 3.2)
       geo_coord (~> 0.2)
@@ -458,7 +458,7 @@ DEPENDENCIES
   brakeman
   bundler-audit
   capybara
-  cocina_display (~> 2.15)
+  cocina_display (~> 3.0)
   commonmarker (~> 3.0)
   debug
   importmap-rails
@@ -507,7 +507,7 @@ CHECKSUMS
   bundler (4.1.0) sha256=d7b7a797b988e544a0677a9c6ed78146f2f63d05ae1af8bc7d9426cf88b46377
   bundler-audit (0.9.3) sha256=81c8766c71e47d0d28a0f98c7eed028539f21a6ea3cd8f685eb6f42333c9b4e9
   capybara (3.40.0) sha256=42dba720578ea1ca65fd7a41d163dd368502c191804558f6e0f71b391054aeef
-  cocina_display (2.15.0) sha256=b33e8c3f4bdc7a9ab2c1c37287c693da8b57fe5fa376d5656f57141554186040
+  cocina_display (3.0.0) sha256=e22466e38285865601bf317f6b48e72fe420c556dbee18286705ec6943e1d9ba
   commonmarker (3.0.0) sha256=604bf9304fb9a48fcf2c6d0c394b4a54a02999e58b6d4c776dc83466849e0da0
   commonmarker (3.0.0-aarch64-linux) sha256=689524689267e0ca80b37b5e29e1b5a13eac0ad0f0dfb90ccf135834837030c3
   commonmarker (3.0.0-aarch64-linux-musl) sha256=07ac38483073d550a9cef8731de7d8a7052712e573a934ee3df8338071871ef8
