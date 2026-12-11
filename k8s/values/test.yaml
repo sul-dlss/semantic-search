@@ -24,5 +24,6 @@ route:
 
 oidc:
   # The client in Vault at puppet/application/semantic-search/test/oidc. Its
-  # redirect URL is https://semantic-search-test.stanford.edu/webauth/oidc/callback.
+  # redirect URL is https://semantic-search-test.stanford.edu/webauth/oidc/callback
+  # and its post-logout redirect URL is https://semantic-search-test.stanford.edu/.
   enabled: true

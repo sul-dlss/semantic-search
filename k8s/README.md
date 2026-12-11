@@ -40,13 +40,13 @@ The app shows restricted excerpts only to logged-in users. Login goes through th
 
 1. An unauthenticated request for `/webauth/login` is redirected to the OIDC provider. After login, the provider redirects back to `/webauth/oidc/callback`, and Envoy returns the user to `/webauth/login`.
 2. On that route only, Envoy sets `X-Oidc-Authenticated: true`, replacing anything the client sent. Rails records the login in its session and redirects to the page the user started from. The main route strips that header from every other request, and Rails ignores it everywhere except `/webauth/login`.
-3. `/webauth/logout` clears the Rails session and redirects to `/webauth/oidc/logout`, which clears Envoy's OIDC cookies.
+3. `/webauth/logout` clears the Rails session and redirects to `/webauth/oidc/logout`, which clears Envoy's OIDC cookies and sends the user to the provider's end-session endpoint. The provider then returns the user to `https://<hostname>/`. Envoy always uses the site root here, and the SecurityPolicy can't change it.
 
 The provider is `https://login.stanford.edu/`. Any Stanford login passes; the policy doesn't check groups.
 
 Until `oidc.enabled` is true, `/webauth/login` answers 503 and nobody can log in. Login is on in test. To turn it on in an environment:
 
-1. Ask Ops for an OIDC client on spdb.stanford.edu with the redirect URL `https://<hostname>/webauth/oidc/callback`, stored in Vault at `puppet/application/semantic-search/<env>/oidc` with `client_id` and `client_secret` fields.
+1. Ask Ops for an OIDC client on spdb.stanford.edu with the redirect URL `https://<hostname>/webauth/oidc/callback` and the post-logout redirect URL `https://<hostname>/`, stored in Vault at `puppet/application/semantic-search/<env>/oidc` with `client_id` and `client_secret` fields.
 2. Run `k8s/bin/create-secrets <env>`. It writes them to the `semantic-search-oidc` Secret as `client-id` and `client-secret`, where the SecurityPolicy reads both.
 3. Set `oidc.enabled: true` in `values/<env>.yaml`. Commit and push.
 

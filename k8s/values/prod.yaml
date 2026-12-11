@@ -24,7 +24,8 @@ route:
 
 oidc:
   # TODO: ask Ops for an OIDC client with the redirect URL
-  # https://discovery-engine.stanford.edu/webauth/oidc/callback, stored in Vault
+  # https://discovery-engine.stanford.edu/webauth/oidc/callback and the
+  # post-logout redirect URL https://discovery-engine.stanford.edu/, stored in Vault
   # at puppet/application/semantic-search/prod/oidc. Then run
   # `k8s/bin/create-secrets prod` and enable.
   enabled: false

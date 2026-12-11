@@ -68,7 +68,8 @@ spec:
       name: {{ .Values.oidc.clientSecretName }}
     scopes:
       {{- toYaml .Values.oidc.scopes | nindent 6 }}
-    # Register this redirect URL with the provider.
+    # Register this redirect URL with the provider, plus https://<hostname>/ as a
+    # post-logout redirect URL: Envoy sends the site root after end-session.
     redirectURL: https://{{ $hostname }}/webauth/oidc/callback
     # Must match Authentication::OIDC_LOGOUT_PATH in the app, which
     # /webauth/logout redirects to.
