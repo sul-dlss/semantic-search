@@ -44,7 +44,7 @@ The app shows restricted excerpts only to logged-in users. Login goes through th
 
 The provider is `https://login.stanford.edu/`. Any Stanford login passes; the policy doesn't check groups.
 
-The login route also tells Rails who logged in. On `/webauth/login`, Envoy's OIDC filter forwards the decrypted ID token in `X-Oidc-Id-Token`, and its JWT check verifies that token against the provider's signing keys and copies its `email` claim (requested with the `email` scope) into `X-Oidc-Email`. Envoy drops any copy of that header the client sent before writing the claim, and the other routes strip it. Rails stores the email in the session as `session[:user_email]`.
+The login route also tells Rails who logged in. On `/webauth/login`, Envoy's OIDC filter forwards the decrypted ID token in `X-Oidc-Id-Token`, and its JWT check verifies that token against the provider's signing keys and copies its `email` claim into `X-Oidc-Email`. The provider returns the claims the `email` scope grants only from its UserInfo endpoint, which Envoy never calls, so the login request also asks for `email` in the ID token with the OIDC `claims` parameter. Envoy drops any copy of that header the client sent before writing the claim, and the other routes strip it. Rails stores the email in the session as `session[:user_email]`.
 
 Until `oidc.enabled` is true, `/webauth/login` answers 503 and nobody can log in. Login is on in test. To turn it on in an environment:
 

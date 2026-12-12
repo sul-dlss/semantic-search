@@ -65,6 +65,10 @@ spec:
   oidc:
     provider:
       issuer: {{ $.Values.oidc.issuer | quote }}
+      # The provider returns scope claims such as email only from its UserInfo
+      # endpoint, which Envoy never calls. The claims parameter asks it to put
+      # email in the ID token instead. Envoy discovers the other endpoints.
+      authorizationEndpoint: {{ printf "%s?claims=%s" $.Values.oidc.authorizationEndpoint (dict "id_token" (dict "email" nil) | toJson | urlquery) | quote }}
     # Envoy reads client-id and client-secret from the same Secret.
     clientIDRef:
       name: {{ $.Values.oidc.clientSecretName }}

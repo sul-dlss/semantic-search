@@ -49,6 +49,9 @@ oidc:
   enabled: false
   # The provider's issuer URL; Envoy reads its discovery document.
   issuer: https://login.stanford.edu/
+  # The provider's authorization endpoint (authorization_endpoint in its
+  # discovery document). The chart adds a claims parameter to it.
+  authorizationEndpoint: https://login.stanford.edu/idp/profile/oidc/authorize
   # The provider's signing keys (jwks_uri in its discovery document), used to
   # verify the ID token on /webauth/login.
   jwksURI: https://login.stanford.edu/idp/profile/oidc/keyset
