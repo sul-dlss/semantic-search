@@ -15,6 +15,9 @@ RSpec.describe "Documentation", type: :request do
       )
       expect(response.body).to include("Reciprocal Rank Fusion")
       expect(page.at_css('nav.documentation-toc a[href="#overview"]')).to be_present
+      expect(
+        page.at_css('#overview .alert-info a[href="/catalog/facet/collection_title_ss"][data-blacklight-modal="trigger"]')
+      ).to be_present
       expect(page.at_css('a.nav-link[href="/documentation"][aria-current="page"]')).to be_present
     end
   end

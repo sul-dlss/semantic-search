@@ -5,6 +5,7 @@
     <h2 class="h6">On this page</h2>
     <ul>
       <li><a href="#overview">Overview</a></li>
+      <li><a href="#limitations">Limitations</a></li>
       <li><a href="#search-modes">How a search mode is chosen</a></li>
       <li>
         <ul>
@@ -16,7 +17,6 @@
       <li><a href="#matching-text">Matching text</a></li>
       <li><a href="#ai-summary">AI summary</a></li>
       <li><a href="#ask-ai">Ask AI</a></li>
-      <li><a href="#limitations">Limitations</a></li>
     </ul>
   </nav>
 
@@ -39,6 +39,26 @@
         passage means. Passages about similar topics have similar embeddings, even when they use
         different words. Embeddings are what make semantic search possible.
       </p>
+      <div class="alert alert-info d-flex shadow-sm align-items-center">
+        <div class="bi bi-info-circle-fill fs-3 me-3 align-self-center d-flex justify-content-center" aria-hidden="true"></div>
+        <div class="text-body">
+          This system contains a limited set of collections.
+          <%= link_to "See which collections are currently available",
+                      facet_catalog_path("collection_title_ss"),
+                      class: "alert-link",
+                      data: { blacklight_modal: "trigger" } %>.
+        </div>
+      </div>
+    </section>
+
+    <section id="limitations">
+      <h2>Limitations</h2>
+      <ul>
+        <li>Answers come only from these collections, not from the wider web.</li>
+        <li>Answers are not exhaustive. The AI reads a sample of the most relevant material, not every matching item.</li>
+        <li>The number of searches the AI can run for a single answer is capped.</li>
+        <li>AI models can make mistakes. Check the cited sources before relying on an answer.</li>
+      </ul>
     </section>
 
     <section id="search-modes">
@@ -143,15 +163,6 @@
         already knows your current search, including any filters, so you can ask follow-up questions
         about those items.
       </p>
-    </section>
-    <section id="limitations">
-      <h2>Limitations</h2>
-      <ul>
-        <li>Answers come only from these collections, not from the wider web.</li>
-        <li>Answers are not exhaustive. The AI reads a sample of the most relevant material, not every matching item.</li>
-        <li>The number of searches the AI can run for a single answer is capped.</li>
-        <li>AI models can make mistakes. Check the cited sources before relying on an answer.</li>
-      </ul>
     </section>
   </article>
 </div>
