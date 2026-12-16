@@ -42,11 +42,12 @@ outcome, duration, and bounded result metadata afterward. Both include the Rails
 request ID for correlation.
 
 Search results also load an AI summary asynchronously using the same LiteLLM configuration.
-Because that summary only rewrites metadata it was handed, it asks for a smaller output budget
-and a low reasoning budget; both are set under `config.x.chat` in `config/application.rb`. Raise
-`summary_reasoning_effort` to `medium` or `high` there to trade summary latency back for quality.
-Do not set it to `none` — LiteLLM maps that to `THINKING_LEVEL_MINIMAL`, which Vertex AI's Gemini
-models reject with a 400.
+Because that summary only rewrites metadata it was handed, it asks for a smaller output budget,
+set by `config.x.chat.summary_max_output_tokens` in `config/application.rb`.
+
+Requests do not send `reasoning_effort`, so the model uses its default thinking level. The
+gateway rejects `reasoning_effort` for `gemini-4-hydrogen` with a 400: LiteLLM translates it to a
+thinking budget, and the model accepts only a thinking level.
 
 Every `request.litellm` log event records `first_content_token_ms` alongside `duration_ms`.
 The gap between them is time the model spent before producing prose — connecting, queueing, or
