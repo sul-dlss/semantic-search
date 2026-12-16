@@ -116,3 +116,37 @@ jobs:
             } catch (error) {
               console.log('Error setting visibility (may already be public):', error.message);
             }
+
+  # Pins each new main image in k8s/values/test.yaml; ArgoCD then deploys it.
+  # Pushes made with GITHUB_TOKEN don't start workflows, so this commit doesn't
+  # trigger another build.
+  deploy-test:
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency: deploy-test
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Pin the image in k8s/values/test.yaml
+        run: |
+          sha="${GITHUB_SHA::7}"
+          deployed="$(sed -nE 's/^  tag: "([0-9a-f]{7})"$/\1/p' k8s/values/test.yaml)"
+          # Builds for consecutive pushes can finish out of order; don't replace
+          # a newer commit with an older one.
+          if [[ "$deployed" == "$sha" ]] || ! git merge-base --is-ancestor "$deployed" "$GITHUB_SHA"; then
+            echo "Test already runs $deployed; not deploying $sha."
+            exit 0
+          fi
+          sed -i -E "s/^  tag: \"[0-9a-f]{7}\"$/  tag: \"$sha\"/" k8s/values/test.yaml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Deploy $sha to test"
+          git pull --rebase origin main
+          git push origin HEAD:main

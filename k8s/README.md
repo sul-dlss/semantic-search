@@ -4,19 +4,20 @@ This directory deploys the Rails app in `webapp/` to Kubernetes with a Helm char
 
 ## Deploying a new commit
 
-Pushing to `main` builds an image but deploys nothing on its own. Each environment pins its image with `image.tag` in `values/<environment>.yaml`. To deploy:
+Each environment pins its image with `image.tag` in `values/<environment>.yaml`. The Docker workflow publishes `ghcr.io/sul-dlss/semantic-search:<7-character commit SHA>` for every push to `main`.
 
-1. Wait for the Docker workflow to pass on the commit. It publishes `ghcr.io/sul-dlss/semantic-search:<7-character commit SHA>`.
-2. Pin that SHA, then commit and push to `main`:
+Test deploys itself: after publishing the image, the workflow's `deploy-test` job commits the new SHA to `values/test.yaml` as "Deploy <sha> to test". It skips a commit older than the one test already runs, which happens when two pushes' builds finish out of order.
 
-   ```sh
-   k8s/bin/deploy test "$(git rev-parse --short=7 origin/main)"
-   git commit -am "Deploy <sha> to test" && git push
-   ```
+To deploy prod, or to pin test by hand, pin a published SHA, then commit and push to `main`:
 
-   `bin/deploy` changes only that environment's values file, and refuses a tag CI hasn't published.
+```sh
+k8s/bin/deploy prod "$(git rev-parse --short=7 origin/main)"
+git commit -am "Deploy <sha> to prod" && git push
+```
 
-The ArgoCD Application syncs automatically. ArgoCD polls the repository every few minutes; click **Refresh** on the app, or run `argocd app get semantic-search-test --refresh`, to pick up the change sooner. Watch the rollout with `kubectl -n semantic-search-test get pods -w`. Roll back by reverting the deploy commit.
+`bin/deploy` changes only that environment's values file, and refuses a tag CI hasn't published.
+
+The ArgoCD Application syncs automatically. ArgoCD polls the repository every few minutes; click **Refresh** on the app, or run `argocd app get semantic-search-<environment> --refresh`, to pick up the change sooner. Watch the rollout with `kubectl -n semantic-search-<environment> get pods -w`. Roll back by reverting the deploy commit. In test, the next push to `main` deploys again.
 
 Rolling updates start a new pod before stopping an old one. A stopping pod waits five seconds for the Service to stop sending it traffic, then has 60 seconds after SIGTERM to finish in-flight requests. A chat answer that's still streaming after that is cut off.
 
