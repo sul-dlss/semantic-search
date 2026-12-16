@@ -1,4 +1,4 @@
 #!/usr/bin/env ruby
-ENV["LITELLM_CHAT_MODEL"] = "gemini-3.8-flash"
+ENV["LITELLM_CHAT_MODEL"] = "gemini-4-hydrogen"
 ENV["LITELLM_API_BASE"] = "https://dlss-aigateway-prod.stanford.edu/v1/"
 exec "./bin/rails", "server", *ARGV
