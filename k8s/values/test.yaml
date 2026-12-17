@@ -3,7 +3,7 @@
 image:
   # The commit SHA to run. The Docker workflow's deploy-test job updates it after
   # every push to main, and ArgoCD rolls it out.
-  tag: "08de426"
+  tag: "6bbbaec"
 
 env:
   # TODO: this is the demo's Solr collection on the test Solr cluster.
