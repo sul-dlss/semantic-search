@@ -147,7 +147,7 @@
 
     <section id="ask-ai">
       <h2 class="d-flex align-items-center gap-2">
-        <%= render "shared/ai_icon", class_name: "ai-prompt-icon" %>
+        <%= render Searchlight::AiIconComponent.new(classes: "ai-prompt-icon") %>
         Ask AI
       </h2>
       <p>Ask AI answers questions about the collections in a conversation. For each question:</p>

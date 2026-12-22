@@ -1,38 +1,3 @@
-<% search_modes = capture do %>
-  <div class="search-modes">
-    <fieldset class="toggle-radio search-mode-toggle">
-      <legend class="visually-hidden">Search mode</legend>
-      <div class="btn-group">
-        <%= radio_button_tag :search_mode, "search", !ai_mode?, id: "search-mode-search", class: "btn-check search-mode-input-search", autocomplete: "off" %>
-        <%= label_tag "search-mode-search", "Search", class: "btn btn-primary" %>
-        <%= radio_button_tag :search_mode, "ai", ai_mode?, id: "search-mode-ai", class: "btn-check search-mode-input-ai", autocomplete: "off" %>
-        <%= label_tag "search-mode-ai", "Ask AI", class: "btn btn-primary" %>
-      </div>
-    </fieldset>
-
-    <% if home? %>
-      <p class="home-search-description" data-search-mode-panel="search">
-        Search for items in Stanford Libraries’ digital collections.
-      </p>
-      <p class="home-search-description" data-search-mode-panel="ai">
-        Chat with AI about Stanford Libraries’ digital collections.
-      </p>
-
-      <button type="button" class="btn btn-link home-more-info" data-bs-toggle="modal" data-bs-target="#home-more-info-modal" aria-haspopup="dialog">
-        <i class="bi bi-info-circle" aria-hidden="true"></i>
-        More info
-      </button>
-    <% end %>
-
-    <div class="search-mode-panel" data-search-mode-panel="search">
-      <%= search_bar %>
-    </div>
-    <div class="search-mode-panel" data-search-mode-panel="ai">
-      <%= render AiSearchBarComponent.new(q: params[:q], search_params: ai_search_params) %>
-    </div>
-  </div>
-<% end %>
-
 <% if home? %>
   <%= tag.section id: "search-bar", tabindex: -1, class: "home-hero",
                   style: "--home-hero-image: url(#{helpers.image_path('hero.webp')})",
@@ -40,7 +5,21 @@
     <div class="<%= container_classes %>">
       <div class="card home-search-panel">
         <div class="card-body">
-          <%= search_modes %>
+          <%= render Searchlight::SearchModesComponent.new(blacklight_config:) do |modes| %>
+            <% modes.with_after_toggle do %>
+              <p class="home-search-description" data-search-mode-panel="search">
+                Search for items in Stanford Libraries’ digital collections.
+              </p>
+              <p class="home-search-description" data-search-mode-panel="ai">
+                Chat with AI about Stanford Libraries’ digital collections.
+              </p>
+
+              <button type="button" class="btn btn-link home-more-info" data-bs-toggle="modal" data-bs-target="#home-more-info-modal" aria-haspopup="dialog">
+                <i class="bi bi-info-circle" aria-hidden="true"></i>
+                More info
+              </button>
+            <% end %>
+          <% end %>
         </div>
         <div class="card-footer home-search-disclaimer">
           This experimental system has limited data. AI outputs may be inaccurate.
@@ -72,9 +51,5 @@
     </div>
   <% end %>
 <% else %>
-  <%= tag.div id: "search-bar", tabindex: -1, class: "navbar navbar-search bg-body-tertiary border-bottom", role: "navigation", aria: { label: t("blacklight.search.header") } do %>
-    <div class="<%= container_classes %>">
-      <%= search_modes %>
-    </div>
-  <% end %>
+  <%= render_parent %>
 <% end %>

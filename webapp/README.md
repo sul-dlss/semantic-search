@@ -1,5 +1,16 @@
 # Semantic Search Webapp
 
+Search, matching excerpts, AI summaries, chat and the MCP endpoint come from the
+[Searchlight](https://github.com/projectblacklight/searchlight) engine. This application holds
+Stanford's configuration (`config/initializers/searchlight.rb`, `CatalogController`), login,
+branding, documentation page and chat evaluations.
+
+To work on both at once, point Bundler at a local checkout:
+
+```sh
+bundle config set --local local.blacklight-searchlight /path/to/searchlight
+```
+
 ## Embedding configuration
 
 Embedding requests are sent to a [LiteLLM proxy](https://docs.litellm.ai/blog/gemini_embedding_2_ga)
@@ -32,24 +43,25 @@ The `/chat` page uses the same LiteLLM proxy through its OpenAI-compatible strea
   must support OpenAI-compatible tool calling and streaming.
 
 The system prompt and conversation, tool, and output limits are server-controlled Rails settings
-under `config.x.chat` in `config/application.rb`. The assistant can invoke only this
+under `config.searchlight.chat`; Searchlight sets the defaults and
+`config/initializers/searchlight.rb` can override them. The assistant can invoke only this
 application's read-only MCP tool definitions. Conversations are held in the browser
 and are not persisted by Rails.
 
-Each MCP tool invocation writes two structured log events. `start.mcp_tool` records
-the tool name and input immediately before execution; `call.mcp_tool` records its
+Each MCP tool invocation writes two structured log events. `start_mcp_tool.searchlight` records
+the tool name and input immediately before execution; `mcp_tool.searchlight` records its
 outcome, duration, and bounded result metadata afterward. Both include the Rails
 request ID for correlation.
 
 Search results also load an AI summary asynchronously using the same LiteLLM configuration.
 Because that summary only rewrites metadata it was handed, it asks for a smaller output budget,
-set by `config.x.chat.summary_max_output_tokens` in `config/application.rb`.
+set by `config.searchlight.chat.summary_max_output_tokens`.
 
 Requests do not send `reasoning_effort`, so the model uses its default thinking level. The
 gateway rejects `reasoning_effort` for `gemini-4-hydrogen` with a 400: LiteLLM translates it to a
 thinking budget, and the model accepts only a thinking level.
 
-Every `request.litellm` log event records `first_content_token_ms` alongside `duration_ms`.
+Every `llm_request.searchlight` log event records `first_content_token_ms` alongside `duration_ms`.
 The gap between them is time the model spent before producing prose — connecting, queueing, or
 generating reasoning tokens.
 The summary uses metadata from up to 20 results on the displayed page, respecting the

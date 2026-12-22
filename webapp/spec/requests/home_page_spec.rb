@@ -6,6 +6,7 @@ RSpec.describe "Home page", type: :request do
 
     page = Nokogiri::HTML(response.body)
     expect(page.at_css(".home-hero .search-modes")).to be_present
+    expect(page.css(".home-hero .search-modes > .home-search-description").pluck("data-search-mode-panel")).to eq(%w[search ai])
     expect(page.at_css(page.at_css(".home-more-info")["data-bs-target"])).to be_present
     expect(page.at_css(".navbar-search, #sidebar")).to be_nil
     expect(page.at_css(".safari-notice")).to be_nil

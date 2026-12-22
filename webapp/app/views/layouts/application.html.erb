@@ -49,11 +49,6 @@
 
       <%= render "shared/safari_notice" if render_safari_notice? %>
 
-      <% if render_ai_summary? %>
-        <%= render "catalog/ai_summary", documents: @response.documents %>
-        <%= render "catalog/matching_excerpts_loader", documents: @response.documents %>
-      <% end %>
-
       <%= render 'shared/flash_msg', layout: 'shared/flash_messages' if flash.any? %>
 
       <div class="row">
@@ -64,9 +59,6 @@
 
           <section id="sidebar" class="<%= sidebar_classes %> order-first" aria-label="<%= t('blacklight.search.documents.aria.limit_search') %>">
             <%= content_for(:sidebar) %>
-            <% if render_ask_ai_about_results? %>
-              <%= render "catalog/ask_ai_about_results" %>
-            <% end %>
           </section>
         <% else %>
           <section class="col-md-12">
@@ -74,10 +66,6 @@
           </section>
         <% end %>
       </div>
-
-      <% if controller_name == "catalog" && action_name == "index" && params[:q].present? %>
-        <%= render "catalog/search_details" %>
-      <% end %>
     </main>
 
     <%= render partial: 'shared/footer' %>
