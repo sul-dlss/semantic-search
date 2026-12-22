@@ -15,6 +15,30 @@ RSpec.describe "Searches", type: :request do
       expect(Nokogiri::HTML(response.body).at_css('form.search-query-form [name="search_type"]')).to be_nil
     end
 
+    it "looks up a druid with a keyword search" do
+      get "/", params: { search_field: "all_fields", q: "bb191qg8085" }
+
+      expect(Search.last.query_params["search_type"]).to eq("keyword")
+    end
+
+    it "summarizes the author and topic, which aren't displayed, but not the debugging fields" do
+      document = { "id" => "bb191qg8085", "doc_type_ssi" => "parent", "title_display_tesi" => "Water Rights",
+                   "child_count_i" => 14, "author_person_ssim" => [ "Lynch, John" ], "topic_ssim" => [ "Rivers" ] }
+      results = Blacklight::Solr::Response.new(
+        { "response" => { "numFound" => 1, "start" => 0, "docs" => [ document ] } },
+        {}, blacklight_config: CatalogController.blacklight_config, document_model: SolrDocument
+      )
+      allow_any_instance_of(Blacklight::SearchService).to receive(:search_results).and_return(results)
+
+      get "/", params: { search_field: "all_fields", q: "Water Rights" }
+
+      page = Nokogiri::HTML(response.body)
+      token = page.at_css("[data-ai-summary-token-value]")["data-ai-summary-token-value"]
+      summarized = Searchlight::SearchSummary.verifier.verify(token).with_indifferent_access[:results].first
+      expect(summarized).to eq("Title" => [ "Water Rights" ], "Author" => [ "Lynch, John" ], "Topic" => [ "Rivers" ])
+      expect(page.at_css("article").text).not_to include("Lynch, John")
+    end
+
     context "with matching excerpts" do
       # CI's Solr core is empty, so supply the result page directly. Title-like queries classify
       # as keyword searches, which keeps LiteLLM out of the request.
@@ -32,14 +56,14 @@ RSpec.describe "Searches", type: :request do
 
       before do
         allow_any_instance_of(Blacklight::SearchService).to receive(:search_results).and_return(results)
-        allow(MatchingExcerpts).to receive(:new)
+        allow(Searchlight::MatchingExcerpts).to receive(:new)
       end
 
       it "leaves the excerpts out of the page render and loads them afterwards" do
         get "/", params: { search_field: "all_fields", q: query }
 
         page = Nokogiri::HTML(response.body)
-        expect(MatchingExcerpts).not_to have_received(:new)
+        expect(Searchlight::MatchingExcerpts).not_to have_received(:new)
         expect(page.css("article dd[aria-busy]").pluck("id"))
           .to eq(%w[matching-excerpts-slot-bb191qg8085 matching-excerpts-slot-bb205zt9580])
         expect(page.css("article dt.matching-excerpts-pending").map { |dt| dt.text.strip })
@@ -84,16 +108,18 @@ RSpec.describe "Searches", type: :request do
       search_form = page.at_css('[data-search-mode-panel="search"] form')
       expect(search_form.at_css('[name="search_type"]')).to be_nil
       expect(search_form.at_css('button[type="submit"]').text.strip).to eq("Search")
+      expect(search_form.at_css('button[type="submit"] svg')).to be_nil
 
       ai_form = page.at_css(".ai-search-query-form")
       expect(ai_form["action"]).to eq("/chat")
       expect(ai_form["method"]).to eq("get")
-      expect(ai_form.at_css('input[name="q"]')["placeholder"]).to eq(AiSearchBarComponent::PLACEHOLDER)
-      expect(ai_form.at_css('input[name="q"]')["maxlength"]).to eq(AiSearchBarComponent::MAX_CHARACTERS.to_s)
+      expect(ai_form.at_css('input[name="q"]')["placeholder"]).to eq("Ask a question about people, places, themes, or documents")
+      expect(ai_form.at_css('input[name="q"]')["maxlength"]).to eq(Searchlight::AiSearchBarComponent::MAX_CHARACTERS.to_s)
       expect(ai_form.at_css('button[type="submit"]').text.strip).to eq("Send")
+      expect(ai_form.at_css(".input-group > .ai-prompt-icon")).to be_present
+      expect(ai_form.at_css('button[type="submit"] .ai-submit-icon')).to be_present
       expect(ai_form.at_css("select")).to be_nil
       expect(ai_form.at_css('input[name="authenticity_token"]')).to be_nil
-      expect(ai_form.css("svg.ai-prompt-icon, svg.ai-submit-icon").map { |icon| [ icon["width"], icon["height"] ] }).to eq([ [ "24", "24" ], [ "24", "24" ] ])
     end
 
     it "keeps the skip link visible in either mode and avoids duplicate element ids" do
