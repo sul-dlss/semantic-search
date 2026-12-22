@@ -90,6 +90,18 @@ RSpec.describe Chat::Evaluation::Runner do
     expect(result.report.dig(:cases, 0, :attempts, 0)).to include(carried_search_context: carried)
   end
 
+  it "accepts a citation that links to a page of a source" do
+    page_url = "https://example.edu/catalog/abc?filename=a.pdf&page=7"
+    allow(chat_client).to receive(:ask).and_return(
+      Chat::Evaluation::RemoteChatClient::Result.new(
+        answer: "John Lynch threw it ([Marlins history, p. 7](#{page_url})).",
+        sources: [ { "title" => "Marlins history", "url" => "https://example.edu/catalog/abc", "citations" => [ page_url ] } ]
+      )
+    )
+
+    expect(build_runner.run.passed).to be(true)
+  end
+
   it "fails a response that has no verified clickable citation" do
     allow(chat_client).to receive(:ask).and_return(
       Chat::Evaluation::RemoteChatClient::Result.new(answer: chat_result.answer, sources: [])

@@ -252,12 +252,8 @@ module Chat
       end
 
       def valid_citations?(answer, sources)
-        verified_urls = sources.filter_map do |source|
-          uri = URI(source["url"].to_s)
-          uri.to_s if source["title"].present? && %w[http https].include?(uri.scheme) && uri.host.present?
-        rescue URI::InvalidURIError
-          nil
-        end
+        verified_urls = sources.select { |source| source["title"].present? }
+                               .flat_map { |source| [ source["url"], *source["citations"] ] }
         cited_urls = answer.scan(/\[[^\]\n]+\]\((?:<([^>\n]+)>|([^)\s]+))\)/).map { |match| match.compact.first }
 
         (verified_urls & cited_urls).any?

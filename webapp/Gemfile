@@ -69,9 +69,5 @@ end
 gem "blacklight", "~> 9.2"
 # Helpers for rendering Cocina metadata [https://sul-dlss.github.io/cocina_display/]
 gem "cocina_display", "~> 3.0"
-gem "mcp", "~> 1.13"
-
-gem "rsolr", ">= 1.0", "< 4"
-
-# Renders the Markdown in matching-text excerpts [https://github.com/gjtorikian/commonmarker]
-gem "commonmarker", "~> 3.0"
+# Hybrid search, matching excerpts, AI summaries, chat and the MCP endpoint
+gem "blacklight-searchlight", github: "projectblacklight/searchlight", branch: "main"

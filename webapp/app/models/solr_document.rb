@@ -3,6 +3,7 @@
 # Represents a single document returned from Solr
 class SolrDocument
   include Blacklight::Solr::Document
+  include Searchlight::Sources::Stanford::Document
 
   # self.unique_key = 'id'
   attribute :title, :string, :title_display_tesi
@@ -16,31 +17,4 @@ class SolrDocument
   # and Blacklight::Document::SemanticFields#to_semantic_values
   # Recommendation: Use field names from Dublin Core
   use_extension(Blacklight::Document::DublinCore)
-
-  # The Cocina metadata for this object, as indexed in Solr.
-  # @return [CocinaDisplay::CocinaRecord, nil] nil if the document has no Cocina
-  def cocina_display
-    @cocina_display ||= begin
-      cocina_json = Array.wrap(self["cocina_ss"]).first
-      CocinaDisplay::CocinaRecord.from_json(cocina_json) if cocina_json.present?
-    end
-  end
-
-  def publication_date
-    cocina_display.pub_date_str
-  end
-
-  def abstracts
-    abstract_notes.reject { |note| note.label.match?(/\ASummary\b/i) }.flat_map(&:values)
-  end
-
-  def summaries
-    abstract_notes.select { |note| note.label.match?(/\ASummary\b/i) }.flat_map(&:values)
-  end
-
-  private
-
-  def abstract_notes
-    cocina_display&.abstract_display_data || []
-  end
 end

@@ -28,4 +28,7 @@
 #       enabled: "ON"
 
 en:
-  hello: "Hello world"
+  searchlight:
+    chat:
+      conversation:
+        login_notice: Some sources are available only to Stanford users, so this answer may be missing evidence.
