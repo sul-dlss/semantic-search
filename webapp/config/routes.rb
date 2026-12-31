@@ -2,11 +2,10 @@ Rails.application.routes.draw do
   mount Blacklight::Engine => "/"
   root to: "catalog#index"
 
-  post "/mcp", to: "mcp#index", as: :mcp
-  resource :chat, only: %i[show create], controller: "chats"
+  concern :searchlight, Searchlight::Routes.new
+  concerns :searchlight
+
   resource :documentation, only: :show, controller: "documentation"
-  resource :search_summary, only: :create
-  resources :matching_excerpts, only: :index
 
   concern :searchable, Blacklight::Routes::Searchable.new
 

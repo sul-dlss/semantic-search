@@ -4,9 +4,6 @@
 class CatalogController < ApplicationController
   include Blacklight::Catalog
 
-  # Run before Blacklight records or memoizes the search state.
-  prepend_before_action :classify_search, only: :index
-
   # If you'd like to handle errors returned by Solr in a certain way,
   # you can use Rails rescue_from with a method you define in this controller,
   # uncomment:
@@ -16,9 +13,6 @@ class CatalogController < ApplicationController
   configure_blacklight do |config|
     ## Specify the style of markup to be generated
     # config.bootstrap_version = 5
-    #
-    ## Class for sending and receiving requests from a search index
-    config.repository_class = CombinedQueryRepository
     #
     ## Class for converting Blacklight's url parameters to into request parameters for the search index
     config.search_builder_class = ::SearchBuilder
@@ -38,10 +32,6 @@ class CatalogController < ApplicationController
     ## Optional fine-tuning for advanced search, e.g., set different limits for
     ## different facets.
     # config.advanced_search.form_solr_parameters = {}
-    #
-    ## What type of HTTP request to make to solr. Use `:post' to support requests longer than the URI length limit.
-    ## (default is `:get')
-    config.http_method = :post
 
     ## Default parameters to send to solr for all search-like requests. See also SearchBuilder#processed_parameters
     config.default_solr_params = {
@@ -50,10 +40,6 @@ class CatalogController < ApplicationController
       'q.alt': "*:*",
       'qf': "all_search_tesi"
     }
-
-    # If you add any inputs to the search form, you must specify them so that they are not stripped out as unpermitted.
-    # By default this includes the fields required for basic search and advanced search.
-    config.search_state_fields += [ :search_type ]
 
     # solr path which will be added to solr base url before the other solr params.
     # config.solr_path = 'select'
@@ -75,15 +61,11 @@ class CatalogController < ApplicationController
     # Some components can be configured
     # config.index.document_component = MyApp::SearchResultComponent
     # config.index.constraints_component = MyApp::ConstraintsComponent
-    config.header_component = HeaderComponent
-    config.skip_link_component = SkipLinkComponent
-    config.index.search_bar_component = SearchBarComponent
     config.index.document_title_component = DocumentTitleComponent
     # config.index.search_header_component = MyApp::SearchHeaderComponent
     # config.index.document_actions.delete(:bookmark)
 
     config.add_results_document_tool(:bookmark, component: Blacklight::Document::BookmarkComponent, if: :render_bookmarks_control?)
-    config.add_results_document_tool(:ask_ai_select, component: AskAiSelectComponent)
 
     config.add_results_collection_tool(:sort_widget)
     config.add_results_collection_tool(:per_page_widget)
@@ -108,7 +90,7 @@ class CatalogController < ApplicationController
     # These components can be configured
     # config.show.document_component = DocumentComponent
     # config.show.sidebar_component = MyApp::SidebarComponent
-    config.show.embed_component = DocumentComponent
+    config.show.embed_component = Searchlight::Sources::Stanford::EmbedComponent
 
     # solr fields that will be treated as facets by the blacklight application
     #   The ordering of the field names is the order of the display
@@ -177,33 +159,19 @@ class CatalogController < ApplicationController
     #   The ordering of the field names is the order of the display
     config.add_index_field "title_tsim", label: "Title"
     config.add_index_field "format_hsim", label: "Format"
-    config.add_index_field "created", field: "cocina_ss", label: "Created", helper_method: :publication_date
+    config.add_index_field "created", accessor: :publication_date, label: "Created"
     config.add_index_field "collection_title_ss", label: "Collection Title", helper_method: :link_to_collection
-    config.add_index_field "abstracts", field: "cocina_ss", label: "Abstract",
-                           helper_method: :abstracts,
-                           component: ExpandableMetadataComponent, expandable_lines: 3
-    config.add_index_field "summaries", field: "cocina_ss", label: "Summary",
-                           helper_method: :summaries,
-                           component: ExpandableMetadataComponent, expandable_lines: 3
-    # Not a Solr field: the chunks that caused a result to match are loaded after the page renders
-    # (see MatchingExcerptsController) and shown next to the rest of its metadata.
-    config.add_index_field "matching_excerpts", label: "Matching text",
-                           component: MatchingExcerptsComponent,
-                           expandable_lines: 6,
-                           include_in_request: false,
-                           values: ->(_config, document, view_context) {
-                             # Other controllers sharing this config (bookmarks) show no excerpts.
-                             view_context.try(:matching_excerpts_for, document)
-                           }
-    config.add_index_field "doc_type_ssi", label: "Type"
-    config.add_index_field "child_count_i", label: "Child count"
+    config.add_index_field "abstracts", accessor: :abstracts, label: "Abstract",
+                           component: Searchlight::ExpandableMetadataComponent, expandable_lines: 3
+    config.add_index_field "summaries", accessor: :summaries, label: "Summary",
+                           component: Searchlight::ExpandableMetadataComponent, expandable_lines: 3
 
     # solr fields to be displayed in the show (single result) view
     #   The ordering of the field names is the order of the display
     config.add_show_field "title_tesi", label: "Title"
-    config.add_show_field "created", field: "cocina_ss", label: "Created", helper_method: :publication_date
+    config.add_show_field "created", accessor: :publication_date, label: "Created"
     config.add_show_field "collection_title_ss", label: "Collection Title", helper_method: :link_to_collection
-    config.add_show_field "abstracts", field: "cocina_ss", label: "Abstract", helper_method: :abstracts
+    config.add_show_field "abstracts", accessor: :abstracts, label: "Abstract"
     config.add_show_field "child_count_i", label: "Child count"
 
     # "fielded" search configuration. Used by pulldown among other places.
@@ -289,24 +257,25 @@ class CatalogController < ApplicationController
     # config.autocomplete_suggester = 'mySuggester'
   end
 
+  include Searchlight::Catalog
+
+  # Replaces some of the components Searchlight::Catalog sets, and adds the fields that follow its
+  # matching text.
+  configure_blacklight do |config|
+    config.header_component = HeaderComponent
+    config.skip_link_component = SkipLinkComponent
+    config.index.search_bar_component = SearchBarComponent
+    config.index.ai_search_bar_component = AiSearchBarComponent
+
+    config.add_index_field "doc_type_ssi", label: "Type", summarize: false
+    config.add_index_field "child_count_i", label: "Child count", summarize: false
+
+    # Not displayed, but sent to the AI summary
+    config.add_index_field "author_person_ssim", label: "Author", if: false, summarize: true
+    config.add_index_field "topic_ssim", label: "Topic", if: false, summarize: true
+  end
+
   def layout
     "application"
   end
-
-  private
-
-  def classify_search
-    params[:search_type] = CatalogSearchClassifier.new(params[:q]).call if params[:q].present?
-  end
-
-  # Excerpts are loaded after the page renders, so the results only carry a placeholder for them.
-  # Access is indexed per chunk, so whether a result is restricted is only known once they load.
-  # JSON and other formats have no way to fill a placeholder in, so they get none.
-  def matching_excerpts_for(_document)
-    # The rendered format rather than request.format, which is not html? for "Accept: */*".
-    return [] unless formats.first == :html && params[:q].present?
-
-    MatchingExcerptsComponent::PENDING
-  end
-  helper_method :matching_excerpts_for
 end

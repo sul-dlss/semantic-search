@@ -1,3 +1,5 @@
+@import url("searchlight/searchlight.css");
+
 /*
  * This is a manifest file that'll be compiled into application.css.
  *
@@ -9,7 +11,13 @@
  * Consider organizing styles into separate files for maintainability.
  */
 
- .status-badge {
+:root {
+    --searchlight-accent: var(--stanford-digital-blue);
+    --searchlight-accent-rgb: var(--stanford-digital-blue-rgb);
+    --searchlight-accent-emphasis: var(--stanford-digital-blue-dark);
+}
+
+.status-badge {
   background-color: rgb(var(--stanford-illuminating-dark-rgb));
   color: var(--stanford-black);
   font-size: 1rem;
@@ -17,61 +25,16 @@
   font-weight: 600;
 }
 
-
-/* Loading skeleton: a column of Bootstrap .placeholder bars standing in for lines of text. */
-.skeleton {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5em;
-}
-
-/* display: flex would otherwise defeat the hidden attribute. */
-.skeleton[hidden] {
-    display: none;
-}
-
 .navbar-logo {
     background-size: contain;
 }
 
-.navbar-search .search-query-form {
-    max-width: 40rem;
-
-    .search-q {
-      --search-q-border: none;
-    }
-}
-
-:is(.navbar-search, .home-search-panel) .search-modes {
-    display: flex;
-    flex: 1 1 auto;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem 1rem;
-    min-width: 0;
-}
-
-:is(.navbar-search, .home-search-panel) .search-mode-toggle {
-    flex: 0 0 auto;
-    min-width: 0;
-}
-
-:is(.navbar-search, .home-search-panel) .search-mode-panel {
-    flex: 1 1 20rem;
-    min-width: 0;
-}
-
-.search-modes:has(.search-mode-input-ai:checked) [data-search-mode-panel="search"],
-.search-modes:has(.search-mode-input-search:checked) [data-search-mode-panel="ai"] {
-    display: none;
-}
-
 /* SUL draws this divider for the search-field select, which we don't render. */
-:is(.navbar-search, .home-search-panel) .search-mode-panel .search-q {
+.search-mode-panel .search-q {
     border-inline-start: none;
 }
 
-:is(.navbar-search, .home-search-panel) .ai-search-query-form {
+.ai-search-query-form {
     .input-group::before,
     .search-btn::before {
         display: none;
@@ -87,7 +50,7 @@
 }
 
 @media (min-width: 576px) {
-    :is(.navbar-search, .home-search-panel) .ai-search-query-form {
+    .ai-search-query-form {
         .ai-prompt-icon {
             display: block;
             flex: none;
@@ -185,269 +148,6 @@
 
 .constraints-label {
     --sul-header-font-size: 1rem;
-}
-
-.ai-summary {
-    /* Collapsed summary height. */
-    --ai-summary-clamp: 7.5em;
-    background: linear-gradient(135deg, rgb(var(--stanford-digital-blue-light-rgb), 0.1), transparent) var(--bs-white);
-    border: 1px solid var(--stanford-digital-blue);
-    border-radius: 1rem;
-    box-shadow: 0 2px 2px #0002;
-    color: var(--stanford-black);
-    margin-block: 1.5rem 2rem;
-    padding: 1.25rem 1.5rem;
-}
-
-.ai-summary-title {
-    display: inline-flex;
-    align-items: center;
-    column-gap: 0.625rem;
-    flex-wrap: wrap;
-}
-
-.ai-summary-heading {
-    color: var(--stanford-digital-blue-dark);
-    font-size: 1rem;
-    margin: 0;
-}
-
-.ai-summary-content {
-    line-height: 1.5;
-    min-height: var(--ai-summary-clamp);
-    max-height: var(--ai-summary-clamp);
-    overflow: hidden;
-    interpolate-size: allow-keywords;
-    transition: max-height 0.5s ease-in-out;
-}
-
-/* `none` can't be interpolated, so expand to `max-content`, which interpolate-size can animate to.
-   Browsers without interpolate-size support snap open instead. */
-.ai-summary-content.is-expanded {
-    max-height: none;
-    max-height: max-content;
-}
-
-/* Keep the rendered Markdown flush with the clamp. */
-.ai-summary-content > :first-child {
-    margin-top: 0;
-}
-
-.ai-summary-content > :last-child {
-    margin-bottom: 0;
-}
-
-.ai-summary-content ul,
-.ai-summary-content ol {
-    margin-bottom: 0.75rem;
-    padding-left: 1.5rem;
-}
-
-/* Caption and Show/Hide toggle share one grid cell. */
-.ai-summary-footer {
-    display: grid;
-}
-
-.ai-summary-footer > * {
-    grid-area: 1 / 1;
-}
-
-.ai-summary-status {
-    margin: 0;
-    align-self: center;
-    justify-self: start;
-    font-style: italic;
-}
-
-.ai-summary-toggle {
-    width: 100%;
-    border: 1px solid var(--stanford-digital-blue);
-    border-radius: 2rem;
-    background: var(--bs-white);
-    color: var(--stanford-digital-blue);
-}
-
-.ai-summary-toggle:hover,
-.ai-summary-toggle:focus-visible {
-    background: rgb(var(--stanford-digital-blue-light-rgb), 0.2);
-    border-color: var(--stanford-digital-blue-dark);
-}
-
-.no-js .ai-summary {
-    display: none;
-}
-
-/* Shared by ExpandableMetadataComponent (Abstract) and MatchingExcerptsComponent. */
-.expandable-content {
-    line-height: 1.5;
-    max-height: calc(var(--expandable-lines, 4) * 1.5em);
-    overflow: hidden;
-    interpolate-size: allow-keywords;
-    transition: max-height 0.5s ease-in-out;
-}
-
-.expandable-content.is-expanded {
-    max-height: none;
-    max-height: max-content;
-}
-
-/* Without JavaScript nothing replaces the skeleton. */
-.no-js .matching-excerpts-pending {
-    display: none;
-}
-
-.no-js .expandable-content {
-    max-height: none;
-}
-
-.expandable-caret {
-    display: inline-block;
-    font-size: 1em;
-    margin-left: 0.25em;
-    transition: transform 0.15s ease-in-out;
-    vertical-align: baseline;
-    -webkit-text-stroke: 0.05em currentColor;
-}
-
-.expandable-toggle[aria-expanded="true"] .expandable-caret {
-    transform: rotate(180deg);
-}
-
-@media (prefers-reduced-motion: reduce) {
-    /* Bootstrap does not guard its own placeholder animation. */
-    .placeholder-glow .placeholder {
-        animation: none;
-    }
-
-    .ai-summary-content,
-    .expandable-content,
-    .expandable-caret {
-        transition: none;
-    }
-}
-
-/* The gap is in em so it stays part of the --expandable-lines clamp arithmetic. */
-.matching-excerpts {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5em;
-}
-
-.matching-excerpt-text {
-    border-inline-start: 3px solid var(--stanford-20-black);
-    font-style: italic;
-    margin: 0;
-    padding-inline-start: 0.75rem;
-}
-
-.matching-excerpt-text mark {
-    background-color: #fff2a8;
-    padding: 0 0.1em;
-}
-
-.matching-excerpt-source {
-    margin: 0;
-    padding-inline-start: calc(0.75rem + 3px);
-}
-
-.ask-ai-results {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    width: fit-content;
-    max-width: 100%;
-    background: linear-gradient(135deg, rgb(var(--stanford-digital-blue-light-rgb), 0.1), transparent) var(--bs-white);
-    border: 1px solid var(--stanford-digital-blue);
-    border-radius: 1rem;
-    box-shadow: 0 2px 2px #0002;
-    color: var(--stanford-black);
-    margin-block: 1.5rem 2rem;
-    padding: 1.25rem 1.5rem;
-}
-
-.ask-ai-results-actions {
-    display: flex;
-    align-items: center;
-    max-width: 100%;
-    column-gap: 0.75rem;
-    row-gap: 0.625rem;
-    flex-wrap: wrap;
-}
-
-.ask-ai-results-selection {
-    align-self: center;
-    margin: 0.25rem 0 -0.375rem;
-    line-height: 1.2;
-    color: var(--stanford-digital-blue);
-    font-size: 0.9375rem;
-    font-weight: 400;
-    font-style: italic;
-}
-
-.ask-ai-results-selection:empty {
-    margin: 0;
-}
-
-@media (min-width: 992px) {
-    #sidebar .ask-ai-results {
-        padding: 1rem;
-    }
-
-    #sidebar .ask-ai-results-actions {
-        flex-wrap: nowrap;
-    }
-}
-
-/* Docks the card against the bottom of the viewport once the user scrolls past where it sits
-   under the facet list. */
-@media (min-width: 992px) {
-    .ask-ai-results.is-dockable {
-        position: sticky;
-        top: calc(100dvh - var(--ask-ai-card-height, 0px) - 1rem);
-        z-index: 1020;
-    }
-}
-
-.ask-ai-results-button {
-    display: inline-flex;
-    align-items: center;
-    column-gap: 0.375rem;
-    border: 1px solid var(--stanford-digital-blue);
-    border-radius: 2rem;
-    background: var(--bs-white);
-    color: var(--stanford-digital-blue);
-    font-weight: 600;
-}
-
-.ask-ai-results-button:hover,
-.ask-ai-results-button:focus-visible {
-    background: rgb(var(--stanford-digital-blue-light-rgb), 0.1);
-    color: var(--stanford-digital-blue-dark);
-}
-
-.ask-ai-results-info {
-    display: inline-flex;
-    align-items: center;
-    padding: 0;
-    border: 0;
-    color: var(--stanford-digital-blue);
-    font-size: 1.125rem;
-    line-height: 1;
-    text-decoration: none;
-}
-
-.ask-ai-results-info:hover,
-.ask-ai-results-info:focus-visible {
-    color: var(--stanford-digital-blue-dark);
-}
-
-.index-document-functions {
-    display: flex;
-    justify-content: flex-end;
-}
-
-.ask-ai-select .form-check-label {
-    white-space: nowrap;
 }
 
 .documentation {

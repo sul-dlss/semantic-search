@@ -1,6 +1,0 @@
-<% content_for :page_title, "Chat with the collections — #{application_name}" %>
-<% content_for :head do %>
-  <%= stylesheet_link_tag "chat", "data-turbo-track": "dynamic" %>
-<% end %>
-
-<%= render Chat::PageComponent.new(search_context:, search_params: chat_search_params, question:) %>
