@@ -152,14 +152,15 @@ RSpec.describe "MCP endpoint", type: :request do
       expect(response.parsed_body.dig("error", "message")).to include("does not match body value 'tools/list'")
     end
 
-    it "rejects session identifiers on the modern protocol" do
+    it "ignores session identifiers on the modern protocol" do
       post_mcp(
         { jsonrpc: "2.0", id: "session-header", method: "tools/list" },
         headers: { "Mcp-Session-Id" => "obsolete-session" }
       )
 
-      expect(response).to have_http_status(:bad_request)
-      expect(response.parsed_body.dig("error", "message")).to include("lifecycle")
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body.dig("result", "tools")).to be_present
+      expect(response.headers).not_to include("Mcp-Session-Id")
     end
 
     it "acknowledges notifications without a JSON-RPC response" do
